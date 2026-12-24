@@ -1,3 +1,4 @@
+let dawn = 0;
 let S, mode = 'title', busy = false, shut = 0, shutTo = 0, quake = 0, pickTitle = null;
 
 const fresh = () => ({map: 'parish', x: 30, y: 28, hp: 26, max: 26, atk: 5, lv: 1, xp: 0, wax: 80, pence: 5, weapon: 0, wool: 0, items: {pie: 2, stub: 1}, flags: {}, dead: [], rest: {map: 'parish', x: 30, y: 27}, steps: 0, kills: 0, kind: 0, deaths: 0});
@@ -114,7 +115,12 @@ function tick() {
   if (mode === 'world') { if (!busy) walk(); for (const a of actors) { a.px += Math.sign(a.x * 16 - a.px) * Math.min(2, Math.abs(a.x * 16 - a.px)); a.py += Math.sign(a.y * 16 - a.py) * Math.min(2, Math.abs(a.y * 16 - a.py)); } }
   if (fight?.step) fight.step();
 }
+function draw3d() {
+  const v = {world: WorldView, fight: FightView}[mode] || VistaView;
+  v.sync(); Stage.render(v.scene, v.camera, {...v.opts(), wipe: shut});
+}
 function draw() {
+  if (Stage.ready) return draw3d();
   if (mode === 'title') { drawTitle(screen); if (!panel && clock & 32) { const t = matchMedia('(pointer: coarse)').matches ? 'Tap to begin' : 'Press Z to begin'; const x = (W - textWidth(t)) / 2 | 0; for (const [a, b] of [[-1, 0], [1, 0], [0, 1], [0, -1]]) text(screen, t, x + a, 149 + b, 'k'); text(screen, t, x, 149, 'y'); } }
   else if (mode === 'world') { drawWorld(screen); drawHud(screen); }
   else if (mode === 'fight') drawFight(screen);
@@ -136,7 +142,7 @@ addEventListener('keyup', e => held.delete(KEYMAP[e.code]));
 addEventListener('blur', () => held.clear());
 
 function boot() {
-  const canvas = document.querySelector('canvas'); openScreen(canvas);
+  const canvas = document.querySelector('#ui'); openScreen(canvas);
   canvas.addEventListener('pointerdown', () => press('a'));
   for (const b of document.querySelectorAll('[data-key]')) {
     const k = b.dataset.key, up = () => { held.delete(k); b.classList.remove('down'); };
@@ -144,12 +150,13 @@ function boot() {
     for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, up);
     b.addEventListener('contextmenu', e => e.preventDefault());
   }
-  knitBackground(); title();
+  knitBackground(); if (Stage.init(document.querySelector('#stage'))) { for (const v of [WorldView, FightView, VistaView]) v.init(); addEventListener('resize', Stage.resize); }
+  title();
   let last = performance.now(), owed = 0;
   requestAnimationFrame(function loop(now) {
     owed = Math.min(owed + (now - last) * .06, 5); last = now;
     let ran = false; while (owed >= 1) { tick(); owed--; ran = true; }
-    if (ran) draw(); requestAnimationFrame(loop);
+    Stage.time = now / 1000; if (ran) draw(); requestAnimationFrame(loop);
   });
 }
 

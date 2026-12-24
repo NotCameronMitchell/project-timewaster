@@ -10,7 +10,8 @@
 </head>
 <body>
 <main>
-  <canvas width="240" height="160" tabindex="0" aria-label="The Long Eve, a role-playing game. Arrow keys to walk and choose, Z to act, X for the satchel."></canvas>
+  <canvas id="stage"></canvas>
+  <canvas id="ui" width="240" height="160" tabindex="0" aria-label="The Long Eve, a role-playing game. Arrow keys to walk and choose, Z to act, X for the satchel."></canvas>
   <div class="pad">
     <div class="cross">
       <button data-key="up" aria-label="Up"></button>
@@ -26,15 +27,22 @@
   </div>
   <p class="keys">Arrows walk. Z acts. X opens the satchel, or goes back. M mutes.</p>
 </main>
+<script src="js/vendor/three.min.js"></script>
 <script src="js/fonts.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/sprites.js"></script>
 <script src="js/portraits.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/art.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/world.js"></script>
 <script src="js/battle.js"></script>
 <script src="js/story.js"></script>
+<script src="js/worldview.js"></script>
+<script src="js/fightview.js"></script>
+<script src="js/vistaview.js"></script>
+<script src="js/dev.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

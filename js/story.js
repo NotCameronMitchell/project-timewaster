@@ -130,7 +130,7 @@ async function finale() {
   mode = 'story'; panel = null; Sound.play(null); await curtain(false);
   await say('You climb the tower. You hang the clapper, and you tie on the rope.'); await say('You pull.');
   for (let i = 0; i < 3; i++) { Sound.fx('bell'); quake = 16; await frames(95); }
-  Sound.play('dawn'); for (let i = 0; i <= 150; i++) { mixPalette(i / 150); await frames(1); }
+  Sound.play('dawn'); for (let i = 0; i <= 150; i++) { mixPalette(dawn = i / 150); await frames(1); }
   if (S.ending === 'letter') {
     await say('It is morning. All down the valley, doors are opening.'); await say('When you come back down, the pew is empty. He has left the sack. It is much lighter than it looks.');
     await say('In the summer a postcard comes for Nell, from somewhere with a beach.');
@@ -141,7 +141,7 @@ async function finale() {
   try { localStorage.removeItem('long-eve'); } catch {}
   mode = 'end';
   await new Promise(r => setTimeout(r, 900)); await new Promise(r => onPress = k => k === 'a' && r()); onPress = null;
-  await curtain(true); mixPalette(0); title();
+  await curtain(true); mixPalette(dawn = 0); title();
 }
 
 async function useItem() {

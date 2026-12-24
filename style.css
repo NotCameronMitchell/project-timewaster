@@ -37,3 +37,6 @@ canvas {
 .cross button:nth-child(2)::before { transform: rotate(-90deg); }
 .cross button:nth-child(3)::before { transform: rotate(90deg); }
 .cross button:nth-child(4)::before { transform: rotate(180deg); }
+
+#stage, #ui { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; border: 0; box-shadow: none; }
+#ui { background: none; display: none; }
