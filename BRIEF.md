@@ -27,6 +27,26 @@ Twelve to choose from; four per game: the player's pick plus three rivals drawn 
 | aksum | Aksumite | #efe6d2 | Aksum | harbours earn gold for each empire met | tall stele |
 | egypt | Egyptian | #8a5a34 | Memphis | newly bared land turns fertile sooner | reed |
 
+### Signature troops
+One per empire. It REPLACES a basic unit (same unit id slot, so nobody gets an extra roster entry), costs about the same, and does something new rather than having bigger numbers. Shown with a small star. Historical troop types only, with our own designs and effects.
+
+| id | Signature troop | Replaces | What's special |
+|---|---|---|---|
+| crimson | Legionary | spear | stronger beside another Legionary; can build a fort on its tile |
+| jade | War Canoe | raft | also crosses mud and newly bared land, so a Sea Fall never strands it |
+| gold | Sofa Guard | slinger | earns gold for each enemy it defeats |
+| azure | Velaikkara Guard | spear | attacks from the sea at full strength |
+| persia | Sparabara | slinger | carries a tall shield: hard to hurt from range |
+| mongol | Horse Archer | strider | shoots at range 2, then may still move |
+| inca | Chaski Runner | wader | very fast over any land; units starting beside it move 1 further |
+| aztec | Cuachic Champion | spear | fights at full strength however wounded |
+| ottoman | Great Bombard | crab | range 3 against cities, slow to move |
+| han | Crossbowmen | slinger | ignores terrain and wall defence |
+| aksum | Sarawit Spearmen | spear | stronger within 2 tiles of an own harbour |
+| egypt | Khopesh Infantry | spear | stronger and faster on newly bared land |
+
+**Whole-army look:** every other land unit and ship also changes by empire (helmet, shield shape, cloth pattern, weapon, sail and hull), recognisable at normal phone zoom while its ROLE stays obvious from silhouette. The owner's flag always stays.
+
 ## Principles
 1. **The sea is the main character.** Every Sea Fall must change what the best plan is, and be a spectacle.
 2. **One thumb, one decision at a time.** The big button always says what needs you next. Nothing needs hover, precision or a manual.
