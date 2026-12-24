@@ -1,0 +1,39 @@
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; color: #e2ebe1; background: #300b16; background-size: 384px auto; image-rendering: pixelated;
+  font: 16px/1.4 Georgia, 'Times New Roman', serif; overflow: hidden; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+main { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+canvas {
+  display: block; image-rendering: pixelated; touch-action: manipulation; outline: none; cursor: pointer;
+  width: min(100vw - 48px, (100vh - 120px) * 1.5); width: min(100vw - 48px, (100dvh - 120px) * 1.5); aspect-ratio: 3 / 2;
+  border: 6px solid #0c1015; box-shadow: 0 0 0 3px #571425;
+}
+.keys { margin: 18px 0 0; padding: 4px 14px; background: #0c1015; }
+.pad { display: none; touch-action: none; }
+
+@media (pointer: coarse) {
+  .keys { display: none; }
+  main { justify-content: flex-start; }
+  canvas { width: min(100vw, 60dvh * 1.5); border-width: 0 0 6px; }
+  .pad { flex: 1; width: 100%; max-width: 560px; display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; }
+  .cross { display: grid; grid-template: repeat(3, 56px) / repeat(3, 56px); }
+  .cross button:nth-child(1) { grid-area: 1 / 2; } .cross button:nth-child(2) { grid-area: 2 / 1; }
+  .cross button:nth-child(3) { grid-area: 2 / 3; } .cross button:nth-child(4) { grid-area: 3 / 2; }
+  .acts { display: grid; gap: 12px; }
+  .pad button { font: inherit; color: #e2ebe1; background: #0c1015; border: 3px solid #cdbb94; border-radius: 0; touch-action: none; padding: 0; }
+  .pad .down { background: #bd2b39; }
+  .acts button { width: 104px; height: 60px; font-size: 18px; } .acts [data-key=mute] { height: 44px; font-size: 16px; border-color: #704431; }
+}
+/* phone on its side: pad either side of the picture */
+@media (pointer: coarse) and (orientation: landscape) {
+  canvas { width: auto; height: 100dvh; max-width: calc(100vw - 300px); object-fit: contain; border: 0; background: #0c1015; }
+  .pad { position: fixed; inset: 0; max-width: none; pointer-events: none; padding: 8px; align-items: center; }
+  .cross { grid-template: repeat(3, 46px) / repeat(3, 46px); } .pad button { pointer-events: auto; }
+}
+
+.cross button::before { content: ''; display: block; width: 0; height: 0; margin: auto; border: 9px solid transparent; border-bottom: 13px solid #cdbb94; border-top: 0; }
+.cross button:nth-child(2)::before { transform: rotate(-90deg); }
+.cross button:nth-child(3)::before { transform: rotate(90deg); }
+.cross button:nth-child(4)::before { transform: rotate(180deg); }

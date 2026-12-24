@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Long Eve</title>
+<meta name="claude:search" content="The Long Eve, a small pixel-art role-playing game set in a snowbound village where Christmas Eve will not end. Walk the parish by candlelight, fight or talk round creatures from Christmas folklore such as the Yule Cat and the Mari Lwyd, and ring the church bell. Turn-based retro dark fantasy RPG in sixteen colours, played with keyboard or touch.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <canvas width="240" height="160" tabindex="0" aria-label="The Long Eve, a role-playing game. Arrow keys to walk and choose, Z to act, X for the satchel."></canvas>
+  <div class="pad">
+    <div class="cross">
+      <button data-key="up" aria-label="Up"></button>
+      <button data-key="left" aria-label="Left"></button>
+      <button data-key="right" aria-label="Right"></button>
+      <button data-key="down" aria-label="Down"></button>
+    </div>
+    <div class="acts">
+      <button data-key="b">Satchel</button>
+      <button data-key="a">Act</button>
+      <button data-key="mute">Sound</button>
+    </div>
+  </div>
+  <p class="keys">Arrows walk. Z acts. X opens the satchel, or goes back. M mutes.</p>
+</main>
+<script src="js/fonts.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/sprites.js"></script>
+<script src="js/portraits.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/world.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
