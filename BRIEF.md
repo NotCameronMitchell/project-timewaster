@@ -2,11 +2,18 @@
 
 **In one sentence:** a turn-based empire game for phones, set on a drowned world whose sea is draining away: explore, settle, grow, research, trade and fight for a map that keeps getting bigger under you.
 
-An ORIGINAL game. Use no names, leaders, icons, text, art, layouts or signature tech/building/wonder lists from any existing 4X game. No real-world nations or leaders.
+An ORIGINAL game. Use no names, leaders, icons, text, art, layouts or signature tech/building/wonder lists from any existing 4X game. Real historical empires are used (owner's request); no named leaders, and nothing about them modelled on how another game portrays them.
 
 ## Names (owner's instruction: he disliked quaint, twee naming)
-Plain, strong and clear on first reading. Ordinary words a new player already knows: Scout, Settler, Spearmen, Archers, Warship, Harbour, Market, Sailing. A little grandeur for places and great works is fine. NO folksy compounds, dialect, nautical whimsy, puns or cute blurbs. Blurbs say what the thing does. City names: short, invented, strong (e.g. Varos, Kethra, Solmere), a list per power.
+Plain, strong and clear on first reading. Ordinary words a new player already knows: Scout, Settler, Spearmen, Archers, Warship, Harbour, Market, Sailing. A little grandeur for places and great works is fine. NO folksy compounds, dialect, nautical whimsy, puns or cute blurbs. Blurbs say what the thing does. City names: real historical cities of that empire, correctly spelled, capital first (Rome, Angkor, Niani, Thanjavur).
 Player-facing terms: food, **industry** (id `work`), **gold** (id `salt`), **knowledge** (id `lore`); **research** (crafts); **Sea Fall** (an Ebb); **Power** (standing); cities (towns). Ids in the interface below stay as written; only shown text changes.
+
+## Empires
+The premise is alternate history: the seas rose, the old world drowned, and now the water is falling. Treat each empire with respect and accuracy: no stereotypes, sacred images or caricature. Each has ONE signature ability the player can feel, plus its AI temperament:
+- **Roman Empire:** armies and roads; land units move further inside its own borders.
+- **Khmer Empire:** waterworks; canals and reservoirs, so stranded cities recover better.
+- **Mali Empire:** gold and scholarship; trade deals and markets pay more.
+- **Chola Empire:** sea power; stronger, further-reaching ships and coastal cities.
 
 ## Principles
 1. **The sea is the main character.** Every Sea Fall must change what the best plan is, and be a spectacle.
@@ -18,7 +25,7 @@ A full game: 60 turns, 25-40 minutes, saved every turn.
 
 ## Look
 A new continent on its first morning. Towering chalk cliffs, wet sand, kelp, coral, verdigris copper domes, deep teal water over pale shoals. Cities grow from landing camps to stone harbours, domes and towers, with banners in the owner's colour. Interface: bold and solid like painted enamel and carved stone; chunky, confident, clear. NOT: navy-and-gold, glass panels, parchment, purple gradients, neon, emoji, all-caps labels, generic low-poly.
-Powers (id, name, colour): `crimson` **Crimson Crown** (you by default) #d63b34; `jade` **Jade Republic** #2f9468; `gold` **Golden League** #efb12c; `azure` **Azure Dominion** #3f6fd1. Each has an emblem distinguishable without colour: crown, leaf, sun, wave.
+Empires (id, name, colour): `crimson` **Roman Empire** (you by default) #d63b34; `jade` **Khmer Empire** #2f9468; `gold` **Mali Empire** #efb12c; `azure` **Chola Empire** #3f6fd1. Emblems, our own drawings, distinguishable without colour: laurel wreath, lotus, sun disc, ship under sail.
 
 ## Rules v1 (numbers live in Core.DATA, tune freely after simulation)
 - **Map:** 30x22 hexes, pointy-top, odd-r offset, `i = y*W + x`. Integer `elev` -4..4. A tile is sea if `elev < sea`. `sea` starts 0 and falls by 1 at the end of turns 15, 30 and 45 (a **Sea Fall**) to -3. elev -4 is sea for ever. About 38% land at the start, 70% at the end. Four start sites on separate islands or headlands; seabed ridges link them later, so contact and war ramp up. The next shoreline is always previewable: that's what players plan around.
