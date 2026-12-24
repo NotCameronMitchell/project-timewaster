@@ -12,7 +12,7 @@
   const list = d => Array.isArray(d) ? d : Object.keys(d || {}).map(k => Object.assign({ id: k }, d[k]));
   const find = (d, id) => list(d).find(x => x.id === id) || { id, name: id, blurb: '' };
   const kindOf = { unit: 'units', building: 'buildings', work: 'works' };
-  const item = (kind, id) => { const a = list(D[kindOf[kind]]).find(x => x.id === id); return a || find(D.buildings, id); };
+  const item = (kind, id) => { if (kind === 'unit' && S && playing) return info(id, S.you); const a = list(D[kindOf[kind]]).find(x => x.id === id); return a || find(D.buildings, id); };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
   const inTurns = n => n == null || !isFinite(n) || n > 98 ? 'No progress' : plural(Math.max(1, Math.ceil(n)), 'turn');
 
@@ -30,7 +30,14 @@
   const sideName = p => p === S.you ? 'You' : S.players[p].name;
   const seen = i => (you().seen || [])[i] || 0;
   const unitAt = i => S.units.find(u => u.i === i);
-  const unitName = u => find(D.units, u.kind).name;
+  // One place for what a unit is. A signature troop replaces a basic unit for its empire and has one special rule.
+  const signature = who => { const g = (D.signature || {})[who]; return g ? Object.assign({ kind: g.kind || g.replaces || g.unit, rule: g.rule || g.special || g.text || g.blurb || '' }, { name: g.name }) : null; };
+  function info(x, p) {
+    const kind = x.kind || x, who = people(p), g = signature(who), sig = !!g && g.kind === kind;
+    return Object.assign({}, find(D.units, kind), sig ? { name: g.name, blurb: g.rule } : null, Core.unitInfo ? Core.unitInfo(S, x, p) : null, { id: kind, sig, rule: sig ? g.rule : '', icon: sig && UI.I['sig_' + who] ? 'sig_' + who : kind });
+  }
+  const STAR = `<span class="star" role="img" aria-label="Signature troop">${ic('star')}</span>`;
+  const unitName = u => info(u, u.owner).name;
   const maxHp = () => 10;
   const falls = () => D.ebbs || [15, 30, 45];
   const nextFall = () => falls().find(f => f >= S.turn);
@@ -84,6 +91,10 @@
     $('title').hidden = false;
   }
   const LEVELS = [['calm', 'Calm', 'Rivals produce less and rarely start wars.'], ['fair', 'Fair', 'Rivals play by the same rules as you.'], ['rough', 'Harsh', 'Rivals produce more, start richer and go to war sooner.']];
+  function troopCard(who) {
+    const g = signature(who); if (!g) return '';
+    return `<div class="troop">${plate(UI.I['sig_' + who] ? 'sig_' + who : g.kind, who)}<span><b>${esc(g.name)}</b>${STAR}<br>${esc(g.rule)} <span class="mute">Replaces ${esc(find(D.units, g.kind).name)}.</span></span></div>`;
+  }
   const PICK = 'pangaea-rising-pick', ANY = 'any';
   function newGame() {
     const last = store.get(PICK) || {}, all = list(D.peoples);
@@ -93,7 +104,7 @@
       title: 'New game',
       body: `<div class="powers" role="radiogroup" aria-label="Your empire">${all.map(p => `<button role="radio" aria-checked="${p.id === setup.people}" aria-label="${esc(p.name)}" data-act="pickpeople:${p.id}">${plate(p.id, p.id, 1)}<span>${esc(p.name.replace(/ (Empire|\(.*\))/g, ''))}</span></button>`).join('')}
         <button class="any" role="radio" aria-checked="${!P}" data-act="pickpeople:${ANY}">${plate('dice', null, 1)}<span>Surprise me</span></button></div>
-        <p class="note pick" aria-live="polite">${!P ? '<b>Surprise me.</b> You find out who you lead when the game starts.' : `<b>${esc(P.name)}.</b> ${P.ability ? `${esc(P.ability.name)}: ${esc(P.ability.text)}` : esc(P.blurb || '')}`}</p>
+        <p class="note pick" aria-live="polite">${!P ? '<b>Surprise me.</b> You find out who you lead when the game starts.' : `<b>${esc(P.name)}.</b> ${P.ability ? `${esc(P.ability.name)}: ${esc(P.ability.text)}` : esc(P.blurb || '')}`}</p>${P ? troopCard(P.id) : ''}
         <label class="f">Difficulty</label><div class="seg" role="radiogroup" aria-label="Difficulty">${LEVELS.map(l => `<button role="radio" aria-checked="${l[0] === setup.level}" data-act="picklevel:${l[0]}">${l[1]}</button>`).join('')}</div><p class="note">${L[2]}</p>
         <details ${setup.seed ? 'open' : ''}><summary>${ic('next')}Choose a map number</summary><input type="text" id="seed" inputmode="numeric" maxlength="9" aria-label="Map number" placeholder="Leave empty for a random map" value="${esc(setup.seed)}"></details>`,
       foot: btn(loadSave() ? 'Start, replacing your saved game' : 'Start', 'start', 'sun wide')
@@ -326,7 +337,7 @@
     if (sites.length < 2) return DO.settle(id, sites[0]);
     moveTo = { town: id, sites }; sel = pending = null; document.body.classList.add('legend'); $('legend').hidden = false;
     $('legend').innerHTML = `<h3>Where should ${esc(town(id).name)} go?</h3><p class="note">Tap a marked tile, or take the best one.</p><div class="acts">${btn('Back', `shoreback:${id}`, 'plain')}${btn('Use the best site', `settle:${id}:${sites[0]}`, 'sun', 'coast')}</div>`;
-    refresh(); focus(town(id).i, 1.3);
+    refresh(); focus(town(id).i, 0.8);
   }
   function relocate(i) { const id = moveTo.town; endShore(); return act({ type: 'answer', town: id, choice: 'follow', to: i }, nextAnswer); }
   function endShore() { moveTo = null; document.body.classList.remove('legend'); $('legend').hidden = true; }
@@ -362,7 +373,7 @@
   function turnsLeft(t) { const y = Core.yields(S, t.id).work, n = Math.ceil((t.build.need - t.build.have) / Math.max(1, y)); return Math.max(1, n); }
   const BICON = { store: 'food', farm: 'food', harbour: 'harbour', workshop: 'work', school: 'lore', walls: 'shield', market: 'salt', saltworks: 'salt', pumps: 'canal', drill: 'sword' };
   function iconFor(kind, id) {
-    if (kind === 'unit') return UI.I[id] ? id : 'spear';
+    if (kind === 'unit') return playing ? info(id, S.you).icon : id;
     if (kind === 'work') return id === 'fund' ? 'salt' : 'great';
     if (BICON[id]) return BICON[id];
     if (UI.I[id]) return id;
@@ -411,11 +422,12 @@
     return `<div class="two"><div><h3>This land now</h3>${yields(s.now)}</div><div><h3>${f ? `After turn ${f}` : 'Later'}</h3>${yields(s.afterEbb)}</div></div>`;
   }
   function unitSheet(u) {
-    const K = find(D.units, u.kind), mine = u.owner === S.you;
+    const K = info(u, u.owner), mine = u.owner === S.you;
     if (pending && pending.kind === 'attack') return fightSheet(u);
     const status = u.beached ? 'Stranded. Drag it slowly to water, or salvage it.' : u.asleep ? 'Resting until you wake it' : u.order != null ? 'On the way to a distant tile' : u.moves > 0 ? `${plural(Math.round(u.moves * 10) / 10, 'move')} left` : 'No moves left this turn';
-    let h = `<div class="head">${plate(u.kind, people(u.owner))}<h3>${esc(K.name)} ${hp(u.hp, maxHp(u))}<span class="sub">${pending ? (pending.far > 1 ? `Arrives in about ${pending.far} turns` : 'Tap the tile again to go') : mine ? status : `${esc(S.players[u.owner].name)}, ${(you().war || []).includes(u.owner) ? 'at war with you' : 'at peace with you'}`}</span></h3>${X}</div>`;
-    if (!mine) return h;
+    let h = `<div class="head">${plate(K.icon, people(u.owner))}<h3>${esc(K.name)}${K.sig ? STAR : ''} ${hp(u.hp, maxHp(u))}<span class="sub">${pending ? (pending.far > 1 ? `Arrives in about ${pending.far} turns` : 'Tap the tile again to go') : mine ? status : `${esc(S.players[u.owner].name)}, ${(you().war || []).includes(u.owner) ? 'at war with you' : 'at peace with you'}`}</span></h3>${X}</div>`;
+    if (!mine) return h + `<p class="note">${K.sig ? `<b>Signature troop.</b> ${esc(K.rule)}` : esc(K.blurb)}</p>`;
+    if (K.sig && !pending) h += `<p class="note mute">${esc(K.rule)}</p>`;
     const at = pending ? pending.to : u.i;
     if (canFound(u)) h += siteCompare(at);
     else if (pending) h += `<p class="note">${groundLine(pending.to)}</p>`;
@@ -425,6 +437,7 @@
       if (undo && undo.unit === u.id) a.push(btn('Undo move', 'undo', 'plain', 'undo'));
       if (u.beached) a.push(btn('Salvage for gold', `salvage:${u.id}`, 'plain', 'salvage'));
       if (canFound(u) && mainAction().icon === 'city') a.push(btn('Skip turn', `skip:${u.id}`, 'plain', 'skip'));
+      if (u.kind === 'spear' && people(u.owner) === 'crimson' && K.sig && !S.tiles[u.i].fort && !Core.isSea(S, u.i) && !u.acted) a.push(btn('Build fort', `fort:${u.id}`, 'plain', 'fort'));
       if (u.order != null) a.push(btn('Stop', `wake:${u.id}`, 'plain', 'close'));
       else a.push(btn(u.asleep ? 'Wake' : 'Rest', `${u.asleep ? 'wake' : 'sleep'}:${u.id}`, 'plain', 'sleep'));
     }
@@ -435,8 +448,8 @@
     const name = v ? unitName(v) : t ? t.name : 'Target', fhp = foe ? foe.hp : 0, fmax = t ? Core.maxHp(t) : 10;
     const verdict = p.kills && p.dies ? 'Both are destroyed.' : p.kills ? (v ? `${name} are destroyed.` : `You take ${name}.`) : p.dies ? 'Your unit would be destroyed.' : 'Both survive.';
     return `<div class="head"><h3>Attack ${esc(name)}<span class="sub"><b class="${p.dies ? 'bad' : 'good'}">${verdict}</b></span></h3><button class="x" data-act="cancel" aria-label="Cancel">${ic('close')}</button></div>
-      <div class="fight"><div><strong>${esc(unitName(u))}</strong>${hp(u.hp, maxHp(u), p.take)}<div>${p.take ? `loses ${p.take}` : 'unharmed'}</div></div><span class="vs">${ic('sword')}</span><div><strong>${esc(name)}</strong>${hp(fhp, fmax, p.deal)}<div>loses ${p.deal || 0}</div></div></div>
-      ${(p.notes || []).length ? `<p class="note mute">${p.notes.map(n => esc(n).replace(/\.?$/, '.')).join(' ')}</p>` : ''}`;
+      <div class="fight"><div><strong>${esc(unitName(u))}${info(u, u.owner).sig ? STAR : ''}</strong>${hp(u.hp, maxHp(u), p.take)}<div>${p.take ? `loses ${p.take}` : 'unharmed'}</div></div><span class="vs">${ic('sword')}</span><div><strong>${esc(name)}${v && info(v, v.owner).sig ? STAR : ''}</strong>${hp(fhp, fmax, p.deal)}<div>loses ${p.deal || 0}</div></div></div>
+      ${v && info(v, v.owner).sig ? `<p class="note">${esc(info(v, v.owner).rule)}</p>` : ''}${(p.notes || []).length ? `<p class="note mute">${p.notes.map(n => esc(n).replace(/\.?$/, '.')).join(' ')}</p>` : ''}`;
   }
   function groundLine(i) {
     if (!seen(i)) return '<b>Unexplored.</b>';
@@ -473,7 +486,7 @@
   // ---- City build picker
   function picker(id) {
     const t = town(id), all = Core.options(S, id) || [], ok = all.filter(o => o.ok), no = all.filter(o => !o.ok);
-    const row = o => { const it = item(o.kind, o.id), now = t.build && t.build.kind === o.kind && t.build.id === o.id; return `<button class="row${now ? ' now' : ''}" data-act="make:${id}:${o.kind}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(iconFor(o.kind, o.id), null, 1)}<span class="t"><span class="n">${esc(it.name)}</span><span class="d">${esc(o.ok ? it.blurb : o.why)}</span></span>${o.ok ? `<span class="r">${isFinite(o.turns) && o.turns < 99 ? `${Math.max(1, o.turns)}<small>${o.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : ''}</button>`; };
+    const row = o => { const it = item(o.kind, o.id), now = t.build && t.build.kind === o.kind && t.build.id === o.id; return `<button class="row${now ? ' now' : ''}" data-act="make:${id}:${o.kind}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(iconFor(o.kind, o.id), null, 1)}<span class="t"><span class="n">${esc(it.name)}${it.sig ? STAR : ''}</span><span class="d">${esc(o.ok ? it.sig ? it.rule : it.blurb : o.why)}</span></span>${o.ok ? `<span class="r">${isFinite(o.turns) && o.turns < 99 ? `${Math.max(1, o.turns)}<small>${o.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : ''}</button>`; };
     const groups = [['building', 'Buildings'], ['unit', 'Units'], ['work', 'Great works'], ['fund', 'Projects']], groupOf = o => item(o.kind, o.id).repeat ? 'fund' : o.kind;
     panel({
       title: `Make in ${esc(t.name)}`,
@@ -484,14 +497,14 @@
   // ---- Research
   function unlocks(id) {
     const need = x => [].concat(x.needs || []).includes(id);
-    return { units: list(D.units).filter(need), buildings: list(D.buildings).filter(need).concat(list(D.works).filter(need)), next: list(D.crafts).filter(need) };
+    return { units: list(D.units).filter(need).map(x => info(x.id, S.you)), buildings: list(D.buildings).filter(need).concat(list(D.works).filter(need)), next: list(D.crafts).filter(need) };
   }
   function research() {
     const c = you().craft, st = Core.studies(S) || [], ok = st.filter(s => s.ok), done = new Set(c.done || []);
     const row = (s, open) => {
       const k = find(D.crafts, s.id), u = unlocks(s.id), now = c.study === s.id;
       const got = u.units.map(x => ['unit', x]).concat(u.buildings.filter(x => !x.gate || x.gate === 1).map(x => ['building', x]));
-      const what = got.length ? got.map(([, x]) => `<span class="d"><b>${esc(x.gate ? 'Sea Gate' : x.name)}.</b> ${esc(x.gate ? 'Finish its three stages to win.' : x.blurb)}</span>`).join('') : `<span class="d">${esc(k.blurb)}</span>`;
+      const what = got.length ? got.map(([, x]) => `<span class="d"><b>${esc(x.gate ? 'Sea Gate' : x.name)}.</b>${x.sig ? STAR : ''} ${esc(x.gate ? 'Finish its three stages to win.' : x.blurb)}</span>`).join('') : `<span class="d">${esc(k.blurb)}</span>`;
       const pic = got.length ? (got[0][1].great || got[0][1].gate ? 'great' : iconFor(got[0][0], got[0][1].id)) : 'study';
       return `<button class="row${now ? ' now' : ''}" data-act="study:${s.id}" ${open ? '' : 'disabled'}>${plate(pic, null, 1)}<span class="t"><span class="n">${esc(k.name)}</span>${what}${u.next.length ? `<span class="d">Leads to ${esc(u.next.map(x => x.name).join(', '))}</span>` : ''}</span>${open ? `<span class="r">${isFinite(s.turns) && s.turns < 99 ? `${Math.max(1, s.turns)}<small>${s.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : `<span class="r">${ic(done.has(s.id) ? 'check' : 'lock')}</span>`}</button>`;
     };
@@ -597,6 +610,7 @@
     results() { $('busy').hidden = true; gameOver(); },
     close() { closePanel(); }, deselect() { select(null); }, cancel() { pending = null; refresh(); }, undo: takeBack,
     skip(id) { skip(+id); }, wake(id) { act({ type: 'wake', unit: +id }); }, sleep(id) { act({ type: 'sleep', unit: +id }, () => { if ((unit(+id) || {}).asleep) sel = null; }); },
+    fort(id) { act({ type: 'fort', unit: +id }, () => { say('Fort built. Units standing here defend better.'); Sound.play('build'); }); },
     salvage(id) { act({ type: 'salvage', unit: +id }); },
     picker(id) { picker(+id); hint('pick', 'One thing at a time. A harbour is strong while the city touches the sea.'); },
     make(t, kind, id) { closePanel(true); act({ type: 'build', town: +t, kind, id }, () => { sel = null; }); },
