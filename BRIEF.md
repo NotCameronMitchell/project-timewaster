@@ -117,6 +117,25 @@ View.onframe = fn   // called each rendered frame so labels can follow      View
 - Moves beyond reach are allowed: the unit gets `order` and carries on. Extra events `stranded{town,i,text}`, `moved{town,from,i}`; extra action `wake{unit}`.
 - **New land rule:** at a Sea Fall, new land goes to the nearest city within 3 tiles and pays its owner 4 gold and 2 knowledge per tile. Event `claim`; the round-up must show it.
 
+## Round 2: the owner played it (his words win over everything above)
+"It ran smooth but it's boring and kinda hard to navigate. Other civs move way too fast even on the lowest difficulty." He also wants animated leader introductions, entirely in code.
+Measured: rivals had about 4 cities each by turn 20 on calm AND fair. Smooth on his phone, so there's room for detail.
+
+1. **Pace (Core).** Calm must feel relaxed. Targets, cities per rival at turns 10/20/30: calm 1/2/3, fair 2/3/4, rough as now. Research and armies scale alike. On calm no rival attacks before turn 25 unless provoked.
+2. **Not boring (Core + interface).** Something interesting at least every other turn from turn 1. Three additions:
+   - **Discoveries:** short original events with two or three real choices and visible costs and rewards. First by turn 3, then about every 4 turns, more from ruins, wrecks, first contacts and Sea Falls. At least 30, never repeated in one game.
+   - **Ambitions:** at the start and after each Sea Fall, pick one of three goals for that age (for example: hold 5 bared tiles, win 2 battles, trade with 2 empires), each with a reward that changes how you play. Progress is always visible.
+   - **No empty turns:** when nothing needs the player, the main button runs turns forward until something does.
+3. **Easy to navigate (interface + world).** Finding cities, units and what to do next must never take hunting.
+4. **Leaders.** `js/leaders.js` -> `Leaders`, loaded after sound.js. Real historical rulers, our own portrayals:
+   crimson Vespasian; jade Indravarman I; gold Mansa Sulayman; azure Rajendra I; persia Atossa; mongol Toregene Khatun; inca Topa Inca Yupanqui; aztec Itzcoatl; ottoman Mehmed II; han Empress Deng Sui; aksum Endubis; egypt Sobekneferu.
+```
+Leaders.DATA[peopleId] = {name, title, lines:{meet, warm, cold, war, deal}}   // text as shown
+Leaders.meet({people, stance, reduced, audio:{ctx, out}|null}) -> Promise      // full-screen scene, resolves when dismissed
+Leaders.portrait(canvas, people, mood)    // still or gently living bust for the Rivals screen; mood 'calm'|'warm'|'cold'
+Leaders.preload(people)                   // cheap to call early
+```
+
 ## Platforms
 Phone portrait first (360-430 wide), then landscape and desktop (mouse, wheel, keys). Touch targets 44px+, text 15px+. 60fps goal, 30 floor on a mid phone; render only when something changes or water needs it. Safe areas. Saves in localStorage inside try/catch.
 
