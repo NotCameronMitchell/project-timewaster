@@ -10,10 +10,22 @@ Player-facing terms: food, **industry** (id `work`), **gold** (id `salt`), **kno
 
 ## Empires
 The premise is alternate history: the seas rose, the old world drowned, and now the water is falling. Treat each empire with respect and accuracy: no stereotypes, sacred images or caricature. Each has ONE signature ability the player can feel, plus its AI temperament:
-- **Roman Empire:** armies and roads; land units move further inside its own borders.
-- **Khmer Empire:** waterworks; canals and reservoirs, so stranded cities recover better.
-- **Mali Empire:** gold and scholarship; trade deals and markets pay more.
-- **Chola Empire:** sea power; stronger, further-reaching ships and coastal cities.
+Twelve to choose from; four per game: the player's pick plus three rivals drawn by seed. Never put a clashing colour pair in one game: crimson/ottoman, jade/aztec, azure/mongol, gold/inca. Abilities are our own; numbers are Core's to tune.
+
+| id | Empire | Colour | Capital | Signature ability | Emblem |
+|---|---|---|---|---|---|
+| crimson | Roman | #d63b34 | Rome | land units move further inside own borders | laurel wreath |
+| jade | Khmer | #2f9468 | Angkor | stranded cities recover better; cheaper canals | lotus |
+| gold | Mali | #efb12c | Niani | trade deals and markets pay more | sun disc |
+| azure | Chola | #3f6fd1 | Thanjavur | stronger, further-reaching ships | ship under sail |
+| persia | Persian (Achaemenid) | #7d4bb0 | Persepolis | gold from each different kind of ground owned | eight-point star |
+| mongol | Mongol | #58b9dc | Karakorum | mounted troops hit harder after a long move | bow |
+| inca | Inca | #e8752a | Cusco | works mountains; units can cross them | stepped block |
+| aztec | Aztec | #17a39a | Tenochtitlan | shallow water beside a city gives much more food | reed island |
+| ottoman | Ottoman | #8f2742 | Constantinople | siege engines are cheaper and set up faster | tulip |
+| han | Han | #e88fa8 | Chang'an | research costs less in large cities | knotted cord |
+| aksum | Aksumite | #efe6d2 | Aksum | harbours earn gold for each empire met | tall stele |
+| egypt | Egyptian | #8a5a34 | Memphis | newly bared land turns fertile sooner | reed |
 
 ## Principles
 1. **The sea is the main character.** Every Sea Fall must change what the best plan is, and be a spectacle.
@@ -25,7 +37,7 @@ A full game: 60 turns, 25-40 minutes, saved every turn.
 
 ## Look
 A new continent on its first morning. Towering chalk cliffs, wet sand, kelp, coral, verdigris copper domes, deep teal water over pale shoals. Cities grow from landing camps to stone harbours, domes and towers, with banners in the owner's colour. Interface: bold and solid like painted enamel and carved stone; chunky, confident, clear. NOT: navy-and-gold, glass panels, parchment, purple gradients, neon, emoji, all-caps labels, generic low-poly.
-Empires (id, name, colour): `crimson` **Roman Empire** (you by default) #d63b34; `jade` **Khmer Empire** #2f9468; `gold` **Mali Empire** #efb12c; `azure` **Chola Empire** #3f6fd1. Emblems, our own drawings, distinguishable without colour: laurel wreath, lotus, sun disc, ship under sail.
+Empires, colours and emblems: see the table under Empires. Emblems are our own drawings, distinguishable without colour.
 
 ## Rules v1 (numbers live in Core.DATA, tune freely after simulation)
 - **Map:** 30x22 hexes, pointy-top, odd-r offset, `i = y*W + x`. Integer `elev` -4..4. A tile is sea if `elev < sea`. `sea` starts 0 and falls by 1 at the end of turns 15, 30 and 45 (a **Sea Fall**) to -3. elev -4 is sea for ever. About 38% land at the start, 70% at the end. Four start sites on separate islands or headlands; seabed ridges link them later, so contact and war ramp up. The next shoreline is always previewable: that's what players plan around.
