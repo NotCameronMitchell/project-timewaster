@@ -103,12 +103,12 @@ const DATA = {
   ]),
   peoples: by([
     { id: 'crimson', name: 'Roman Empire', colour: '#d63b34', emblem: 'laurel', blurb: 'Strong armies that move fast at home and press their borders outward.',
-      ability: { name: 'Marching Roads', text: 'Land units cost 8% less to train, and move 1 tile further when they start their turn inside your borders.' }, clash: 'ottoman',
+      ability: { name: 'Marching Roads', text: 'Land units cost 12% less to train, and move 1 tile further when they start their turn inside your borders.' }, clash: 'ottoman',
       mind: { war: 0.8, land: 1.0, trade: 0.4, lore: 0.6, gate: 0.3 }, order: ['bows', 'carpentry', 'planting', 'riding', 'stonecutting', 'siege', 'harbours'],
       cities: ['Rome', 'Carthage', 'Alexandria', 'Antioch', 'Ephesus', 'Londinium', 'Lugdunum', 'Ostia', 'Mediolanum', 'Corinth', 'Tarraco', 'Capua', 'Pompeii', 'Ravenna'] },
     { id: 'jade', name: 'Khmer Empire', colour: '#2f9468', emblem: 'lotus', blurb: 'Builders of great waterworks who study hard and defend well.',
       ability: { name: 'Great Reservoirs', text: 'A stranded city that responds loses no citizen, gains +2 food for good, and pays 15 gold for a canal instead of 30.' }, clash: 'aztec',
-      mind: { war: 0.2, land: 0.8, trade: 0.8, lore: 1.4, gate: 1.0 }, order: ['schooling', 'planting', 'stonecutting', 'survey', 'carpentry', 'stars', 'roads', 'gate'],
+      mind: { war: 0.2, land: 1.1, trade: 0.8, lore: 1.2, gate: 1.0 }, order: ['schooling', 'planting', 'stonecutting', 'survey', 'carpentry', 'stars', 'roads', 'gate'],
       cities: ['Angkor', 'Hariharalaya', 'Mahendraparvata', 'Koh Ker', 'Phimai', 'Lavo', 'Banteay Chhmar', 'Beng Mealea', 'Isanapura', 'Shrestapura', 'Sukhothai', 'Muang Sing'] },
     { id: 'gold', name: 'Mali Empire', colour: '#efb12c', emblem: 'sundisc', blurb: 'Rich in gold and learning, with many cities and many trade partners.',
       ability: { name: 'Gold and Learning', text: 'Each trade deal pays you 4 more gold a turn, and each Market also gives +3 knowledge.' }, clash: 'inca',
@@ -119,7 +119,7 @@ const DATA = {
       mind: { war: 0.6, land: 1.1, trade: 0.7, lore: 0.8, gate: 0.4 }, order: ['harbours', 'carpentry', 'bows', 'warships', 'riding', 'planting', 'drainage', 'stonecutting'],
       cities: ['Thanjavur', 'Gangaikonda Cholapuram', 'Kanchipuram', 'Nagapattinam', 'Uraiyur', 'Madurai', 'Kaveripattinam', 'Polonnaruwa', 'Kumbakonam', 'Chidambaram', 'Tiruchirappalli', 'Tiruvarur', 'Mamallapuram', 'Pazhaiyarai'] },
     { id: 'persia', name: 'Persian Empire', colour: '#7d4bb0', emblem: 'star', blurb: 'A patient builder that gathers many kinds of land under one rule.',
-      ability: { name: 'Royal Treasury', text: 'You earn 1 gold a turn for every different kind of ground you own.' },
+      ability: { name: 'Royal Treasury', text: 'You earn 1 gold a turn for every different kind of land you own.' },
       mind: { war: 0.4, land: 1.2, trade: 1.0, lore: 0.9, gate: 0.6 }, order: ['planting', 'harbours', 'survey', 'stonecutting', 'schooling', 'trade', 'carpentry', 'domes'],
       cities: ['Persepolis', 'Susa', 'Pasargadae', 'Ecbatana', 'Babylon', 'Sardis', 'Bactra', 'Maracanda', 'Arbela', 'Tyre', 'Sidon', 'Dascylium'] },
     { id: 'mongol', name: 'Mongol Empire', colour: '#58b9dc', emblem: 'bow', blurb: 'Lives off open country and wins its wars at speed.',
@@ -135,12 +135,12 @@ const DATA = {
       mind: { war: 0.65, land: 0.9, trade: 0.6, lore: 0.8, gate: 0.4 }, order: ['harbours', 'schooling', 'bows', 'planting', 'stonecutting', 'riding', 'medicine'],
       cities: ['Tenochtitlan', 'Texcoco', 'Tlacopan', 'Tlatelolco', 'Xochimilco', 'Chalco', 'Coyoacan', 'Azcapotzalco', 'Iztapalapa', 'Cuauhnahuac', 'Malinalco', 'Tochtepec'] },
     { id: 'ottoman', name: 'Ottoman Empire', colour: '#8f2742', emblem: 'tulip', blurb: 'Holds strong walled cities and breaks the walls of others.',
-      ability: { name: 'Great Siege Train', text: 'Great Bombards cost 30% less, and your City Walls also give +2 gold.' }, clash: 'crimson',
+      ability: { name: 'Great Siege Train', text: 'Great Bombards cost 30% less, and your City Walls also give +3 gold.' }, clash: 'crimson',
       mind: { war: 0.75, land: 1.0, trade: 0.8, lore: 0.7, gate: 0.3 }, order: ['stonecutting', 'bows', 'planting', 'riding', 'siege', 'harbours', 'trade'],
       cities: ['Constantinople', 'Bursa', 'Edirne', 'Salonica', 'Belgrade', 'Sarajevo', 'Buda', 'Damascus', 'Cairo', 'Baghdad', 'Aleppo', 'Trabzon', 'Konya', 'Izmir'] },
     { id: 'han', name: 'Han Empire', colour: '#e88fa8', emblem: 'knot', blurb: 'Grows great cities and turns their size into knowledge.',
-      ability: { name: 'Imperial Academies', text: 'Research costs 2% less for each citizen in your largest city, up to 24% less.' },
-      mind: { war: 0.3, land: 0.9, trade: 0.8, lore: 1.4, gate: 0.8 }, order: ['planting', 'schooling', 'stonecutting', 'carpentry', 'survey', 'stars', 'drainage', 'roads', 'gate'],
+      ability: { name: 'Imperial Academies', text: 'Research costs 3% less for each citizen in your largest city, up to 30% less.' },
+      mind: { war: 0.3, land: 1.2, trade: 0.8, lore: 1.2, gate: 0.8 }, order: ['planting', 'schooling', 'stonecutting', 'carpentry', 'survey', 'stars', 'drainage', 'roads', 'gate'],
       cities: ['Chang\'an', 'Luoyang', 'Chengdu', 'Linzi', 'Handan', 'Nanyang', 'Panyu', 'Jiangling', 'Dunhuang', 'Jinyang', 'Xiangyang', 'Pengcheng', 'Wuwei'] },
     { id: 'aksum', name: 'Aksumite Empire', colour: '#efe6d2', emblem: 'stele', blurb: 'A trading power whose harbours grow rich on contact.',
       ability: { name: 'Red Sea Trade', text: 'Each open Harbour earns +1 gold for every empire you have met.' },
@@ -151,7 +151,12 @@ const DATA = {
       mind: { war: 0.3, land: 1.2, trade: 0.8, lore: 1.0, gate: 0.6 }, order: ['planting', 'harbours', 'schooling', 'stonecutting', 'survey', 'carpentry', 'drainage', 'stars'],
       cities: ['Memphis', 'Thebes', 'Heliopolis', 'Abydos', 'Elephantine', 'Hermopolis', 'Avaris', 'Tanis', 'Sais', 'Bubastis', 'Edfu', 'Buhen'] }
   ]),
-  levels: { calm: { yield: 0.72, war: 0.35, salt: 0 }, fair: { yield: 0.79, war: 1, salt: 0 }, rough: { yield: 0.88, war: 1.25, salt: 20 } },
+  // first: cities a rival may plan for at the start; each: turns before it may plan one more; warFrom: no unprovoked attack on you before this turn
+  levels: {
+    calm: { yield: 0.68, lore: 0.6, army: 0.45, war: 0.35, salt: 0, first: 1, each: 10, warFrom: 25 },
+    fair: { yield: 0.82, lore: 0.75, army: 0.75, war: 0.8, salt: 0, first: 2, each: 10, warFrom: 18 },
+    rough: { yield: 0.94, lore: 0.94, army: 1, war: 1.25, salt: 20, first: 99, each: 10, warFrom: 0 }
+  },
   answers: by([
     { id: 'follow', name: 'Move to the coast', blurb: 'Move up to 3 tiles to the new shore, where the mud dries at once. Costs 1 citizen and one building.' },
     { id: 'dig', name: 'Turn inland', blurb: '+2 industry for the rest of the game. Costs 1 citizen, and any Harbour closes for good.' },
@@ -164,8 +169,8 @@ const DATA = {
     { id: 'truce', name: 'Truce', blurb: 'Ends the war. Neither side may attack for 10 turns.', turns: 10 },
     { id: 'war', name: 'Declare war', blurb: 'Cancels every deal between you and lets both sides attack.' }
   ]),
-  abilities: { roadMove: 1, armyCost: 0.92, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 1, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 2, studyOff: 0.02, studyMax: 0.24, metGold: 1, floodTurns: 1, siltFood: 1, waterFood: 2, canalCost: 15, dealGold: 4, marketLore: 3 },
-  tune: { eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.22, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
+  abilities: { roadMove: 1, armyCost: 0.88, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 1, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 3, studyOff: 0.03, studyMax: 0.3, metGold: 1, floodTurns: 1, siltFood: 1, waterFood: 2, canalCost: 15, dealGold: 4, marketLore: 3 },
+  tune: { eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.22, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
     power: { pop: 3, land: 1, newLand: 3, tier: 3, great: 20, gate: 10, home: 20 } }
 };
 const A = DATA.abilities, T = DATA.tune, W0 = 30, H0 = 22, GOODS = ['food', 'work', 'salt', 'lore'], LEANS = ['balanced', 'food', 'work', 'salt', 'lore'];
@@ -382,7 +387,7 @@ function townYield(s, t, lv, soon) {
     if (out[0] >= need) break; w[0] *= 1.8;
   }
   const m = t.owner === s.you ? 1 : DATA.levels[s.level].yield;
-  return { food: out[0], work: m === 1 ? out[1] : Math.max(1, Math.round(out[1] * m)), salt: m === 1 ? out[2] : Math.round(out[2] * m), lore: m === 1 ? out[3] : Math.max(1, Math.round(out[3] * m)), worked };
+  return { food: out[0], work: m === 1 ? out[1] : Math.max(1, Math.round(out[1] * m)), salt: m === 1 ? out[2] : Math.round(out[2] * m), lore: t.owner === s.you ? out[3] : Math.max(1, Math.round(out[3] * DATA.levels[s.level].lore)), worked };
 }
 function yields(s, id) { const t = townOf(s, id); return t ? townYield(s, t) : { food: 0, work: 0, salt: 0, lore: 0, worked: [] }; }
 const tradeGold = (s, p) => T.tradeGold + (knows(s, p, 'trade') ? 2 : 0) + (is(s, p, 'gold') ? A.dealGold : 0);
@@ -390,8 +395,8 @@ function income(s, p) {
   if (!s.players[p]) return { salt: 0, lore: 0 };
   let made = 0, lore = 0, n = 0; for (const t of s.towns) if (t.owner === p) { const y = townYield(s, t); made += y.salt; lore += y.lore; n++; }
   const us = unitsOf(s, p).filter(u => !info(s, u).civil).length, trade = s.players[p].deals.filter(d => d.type === 'trade').length * tradeGold(s, p);
-  const upkeep = Math.max(0, us - T.freeUnits - n * T.unitsPerTown), m = Math.max(0, n - 1), towns = Math.floor(m * T.townUpkeep + m * m * T.townCrowd);
-  let kinds = 0; if (is(s, p, 'persia')) { const k = new Set(); for (const q of s.tiles) if (q.owner === p) k.add(q.ground); kinds = k.size * A.groundGold; }
+  const over = Math.max(0, us - T.freeUnits - n * T.unitsPerTown), upkeep = over + Math.floor(over * over * T.armyCrowd), m = Math.max(0, n - 1), towns = Math.floor(m * T.townUpkeep + m * m * T.townCrowd);
+  let kinds = 0; if (is(s, p, 'persia')) { const k = new Set(); for (const q of s.tiles) if (q.owner === p && q.elev >= s.sea) k.add(q.ground); kinds = k.size * A.groundGold; }
   return { salt: made + trade + kinds - upkeep - towns, lore, parts: { cities: made, trade, treasury: kinds, units: -upkeep, spread: -towns } };
 }
 function standing(s) {
@@ -1006,7 +1011,7 @@ function aiBuild(s, p, t, mind, lvl, memo, left) {
   const opts = options(s, t.id).filter(o => o.ok), us = unitsOf(s, p), mine = townsOf(s, p), pl = s.players[p], soon = left && left <= 8 ? s.sea - 1 : s.sea, y0 = townYield(s, t), y1 = townYield(s, t, soon, true);
   const cnt = k => us.filter(u => u.kind === k).length + mine.filter(q => q.build && q.build.id === k).length, W = [1.3, 1.15, pl.salt < 20 ? 1 : 0.75, 1.05 * (0.6 + mind.lore * 0.45)];
   const army = us.filter(u => !info(s, u).civil && !info(s, u).scout), hot = danger(s, t), end = DATA.turns - s.turn, sites = sitesFor(s, p, memo);
-  const want = mine.length * (pl.war.length ? 1.5 : 0.8) + (pl.plan >= 0 ? 4 : 0) + (pl.plan >= 0 && gateOf(s, pl.plan) ? 3 : 0) + mind.war * lvl.war * (s.turn > 14 ? 3 : 0); let b = null, bv = -1e9;
+  const want = mine.length * (pl.war.length ? 1.5 : 0.8) + (pl.plan >= 0 ? 4 : 0) + (pl.plan >= 0 && gateOf(s, pl.plan) ? 3 : 0) + mind.war * lvl.war * (s.turn > 14 ? 3 : 0), cap = Math.max(mine.length * 0.5, want * lvl.army); let b = null, bv = -1e9;
   for (const o of opts) {
     let v = 0;
     if (o.kind === 'building') {
@@ -1018,12 +1023,12 @@ function aiBuild(s, p, t, mind, lvl, memo, left) {
     } else if (o.kind === 'work') {
       const d = DATA.works[o.id]; v = d.repeat ? 1 : o.turns >= end - (d.gate ? 2 : 0) ? -9 : d.gate ? (d.gate > 1 ? 80 : 22 + mind.gate * 40) : 20 + y0.work * 1.2;
     } else if (o.id === 'barge') {
-      const goers = cnt('barge'); v = sites.length > goers && goers < 2 && mine.length + goers < 4 + mind.land * 3 && end > 12 ? 26 + mind.land * 10 - mine.length * 3 + (sites[goers].v - 20) * 0.5 - (hot ? 25 : 0) : -9;
+      const goers = cnt('barge'); v = sites.length > goers && goers < 2 && mine.length + goers < Math.min(4 + mind.land * 3, lvl.first + Math.floor((s.turn - 2) / lvl.each)) && end > 12 ? 26 + mind.land * 10 - mine.length * 3 + (sites[goers].v - 20) * 0.5 - (hot ? 25 : 0) : -9;
     } else if (o.id === 'skiff') v = cnt('skiff') < 1 && s.turn < 40 ? (s.turn < 14 ? 34 : 8) : -5;
     else if (o.id === 'wader') v = cnt('wader') < 1 && s.turn < 30 ? 14 : -5;
     else if (o.id === 'tender') v = army.length > 4 && cnt('tender') < 1 && pl.war.length ? 16 : -5;
     else {
-      const d = kindOf(s, p, o.id), k = cnt(o.id); v = (want - army.length) * 9 + (hot && !guard(s, t) ? 60 : hot * 10) + (d.att * mind.war + d.def * (1 - mind.war)) * 1.6 - o.cost * 0.12; if (pl.salt < 8 && income(s, p).salt < 0) v -= 25;
+      const d = kindOf(s, p, o.id), k = cnt(o.id); v = (cap - army.length) * 9 + (hot && !guard(s, t) ? 60 : hot * 10) + (d.att * mind.war + d.def * (1 - mind.war)) * 1.6 - o.cost * 0.12; if (pl.salt < 8 && income(s, p).salt < 0) v -= 25;
       v += o.id === 'spear' ? (k < mine.length ? 6 : -k * 2) : -k * 2.5; if (o.id === 'crab') v += pl.plan >= 0 && k < 2 ? 14 : -10; if (o.id === 'raft') v += (pl.people === 'azure' ? 8 : 0) - (left && left < 6 ? 12 : 0);
     }
     v += rnd(s) * 3; if (v > bv) { bv = v; b = o; }
@@ -1038,7 +1043,8 @@ function aiTalk(s, p, mind, lvl, ev) {
     if (atWar(s, p, q)) { if (pl.plan < 0 || gateOf(s, q)) pl.plan = q; if (!(gateOf(s, q) && m > n * 0.5) && (m < n * 0.6 || s.turn - pl.warAt[q] > 14) && rnd(s) < 0.3) offer('truce'); continue; }
     const gate = gateOf(s, q), close = !!gate || s.towns.some(t => t.owner === q && pl.seen[t.i] && townsOf(s, p).some(k => dist(k.i, t.i) <= 13));
     const itch = -st * 0.6 + mind.war * 45 * lvl.war + (gate ? (gate.has.includes('gate2') ? 45 : 20) : 0) + clamp((m / (n + 6) - 1) * 25, -40, 35) + (s.lead === q ? 8 : 0);
-    if (!bar('war') && s.turn > 16 && close && pl.war.length < (gate ? 2 : 1) && m > (gate ? 10 : 14) && itch > (gate ? 20 : 36) && rnd(s) < (gate ? 0.5 : 0.3 * lvl.war)) { startWar(s, p, q, ev); pl.plan = q; continue; }
+    const provoked = pl.mood[q] <= -25;
+    if (!bar('war') && s.turn > 16 && (q !== s.you || s.turn >= lvl.warFrom || provoked) && close && pl.war.length < (gate ? 2 : 1) && m > (gate ? 10 : 14) && itch > (gate ? 20 : 36) && rnd(s) < (gate ? 0.5 : 0.3 * lvl.war)) { startWar(s, p, q, ev); pl.plan = q; continue; }
     if (!bar('trade') && st + mind.trade * 18 > 4 && rnd(s) < 0.12 + mind.trade * 0.12) offer('trade'); else if (!bar('open') && st > 22 && rnd(s) < 0.05) offer('open');
   }
 }
