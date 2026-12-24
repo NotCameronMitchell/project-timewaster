@@ -108,6 +108,7 @@ label.f{display:block;font-weight:800;margin:14px 0 4px} input[type=text]{width:
 #title h1{font-weight:900;font-size:min(23.5vw,150px);line-height:.8;color:var(--stone-hi);letter-spacing:-.02em;pointer-events:none;-webkit-text-stroke:.09em var(--enamel-lo);paint-order:stroke fill;text-shadow:0 .03em 0 var(--enamel-lo),0 .06em 0 var(--enamel-lo),0 .09em 0 var(--enamel-lo)}
 #title h1 span{display:block} #title h1 span+span{margin-top:.08em}
 #title .menu{display:grid;gap:8px;width:100%;max-width:420px} #title .menu .btn{min-height:60px;font-family:var(--display);font-size:23px;--c:13px} #title .menu .pair{display:flex;gap:8px} #title .menu .pair .btn{font:800 17px var(--text);min-height:50px;flex:1}
+.old{padding:10px 16px 13px;font-weight:700;--cut:9px}
 #title .menu small{font:500 16px var(--text)}
 
 /* City banners */

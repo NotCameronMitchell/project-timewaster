@@ -3,7 +3,7 @@
   'use strict';
   const { $, ic, esc, yields, plate, hp, btn, gauge, panel, closePanel, panelOpen, sheet, say } = UI;
   const Core = root.Core, View = root.View, D = Core.DATA;
-  const SAVE = 'pangaea-rising-save', SEEN = 'pangaea-rising-hints', VERSION = 1;
+  const SAVE = 'pangaea-rising-save-2', OLD_SAVE = 'pangaea-rising-save', SEEN = 'pangaea-rising-hints', VERSION = 2;
   const store = {
     get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
@@ -51,7 +51,17 @@
   }
   const camera = () => View.camera();
   let lastZoom = 1;
-  function loadSave() { const s = store.get(SAVE); return s && s.v === VERSION && s.state && s.state.v === 1 && !s.state.over ? s : null; }
+  // Only a save with everything today's rules need is offered; anything else counts as an old game.
+  function loadSave() {
+    const s = store.get(SAVE), g = s && s.state;
+    try {
+      const good = s.v === VERSION && g.v === 1 && !g.over && g.tiles.length === g.W * g.H && 'fort' in g.tiles[0] && g.players.length > 1 && g.players.every(p => D.peoples[p.people] && p.seen && p.craft) && Array.isArray(g.towns) && Array.isArray(g.units) && g.units.every(u => D.units[u.kind]);
+      if (!good) return null;
+      Core.todo(g); Core.standing(g); Core.income(g, g.you);
+      return s;
+    } catch (e) { return null; }
+  }
+  const outdated = () => { try { return !loadSave() && !!(localStorage.getItem(OLD_SAVE) || localStorage.getItem(SAVE)); } catch (e) { return false; } };
   // Glide so the tile lands in the part of the world the sheet leaves open.
   let glide = 0;
   const calm = matchMedia('(prefers-reduced-motion:reduce)');
@@ -86,7 +96,7 @@
     const s = loadSave();
     $('title').innerHTML = `<h1><span>Pangaea</span><span>Rising</span></h1><div class="menu">` +
       (s ? btn(`Continue<br><small>${esc(s.state.players[s.state.you].name)}, turn ${s.state.turn}</small>`, 'continue', 'sun') : '') +
-      btn('New game', s ? 'new' : 'new', s ? '' : 'sun') +
+      (outdated() ? `<p class="slab old">The game has changed since your last save, so you need to start a new one.</p>` : '') + btn('New game', 'new', s ? '' : 'sun') +
       `<div class="pair">${btn(Sound.muted ? 'Sound off' : 'Sound on', 'sound', '', Sound.muted ? 'mute' : 'sound', `aria-pressed="${!Sound.muted}"`)}${btn('How to win', 'help', '', 'power')}</div></div>`;
     $('title').hidden = false;
   }
@@ -115,7 +125,7 @@
     const all = list(D.peoples), who = setup.people === ANY ? all[Math.random() * all.length | 0].id : setup.people;
     store.set(PICK, { people: setup.people, level: setup.level });
     S = Core.newGame({ seed, people: who, level: setup.level });
-    hist = []; skipped = new Set(); record(); enter(null);
+    store.del(OLD_SAVE); hist = []; skipped = new Set(); record(); enter(null);
     save();
   }
   function enter(cam) {
@@ -181,7 +191,7 @@
     if (u && u.owner === S.you && i !== u.i) {
       if (Core.targets(S, u.id).includes(i)) { pending = { kind: 'attack', to: i, path: [u.i, i], preview: Core.preview(S, u.id, i) }; refresh(); return hint('fight', 'The result shown is exact. There is no luck in a fight.'); }
       if (Object.prototype.hasOwnProperty.call(Core.reach(S, u.id), i)) { pending = { kind: 'move', to: i, path: Core.path(S, u.id, i) || [] }; return refresh(); }
-      const o = unitAt(i), route = !S.towns.some(q => q.i === i && seen(i)) && !(o && (o.owner === S.you || seen(i) === 2)) && !u.acted ? Core.path(S, u.id, i) || [] : [];
+      const o = unitAt(i), route = !S.towns.some(q => q.i === i && seen(i)) && !(o && (o.owner === S.you || seen(i) === 2)) && Object.keys(Core.reach(S, u.id)).length ? Core.path(S, u.id, i) || [] : [];
       if (route.length) { pending = { kind: 'move', to: i, path: route, far: Math.max(1, Math.ceil(route.length / Math.max(1, Core.maxMoves(S, u)))) }; return refresh(); }
     }
     if (!seen(i)) return select({ type: 'tile', i });
@@ -198,7 +208,7 @@
     if (!r || !r.ok) { Sound.play('no'); say((r && r.why) || 'That is not possible now.'); return null; }
     return r.events || [];
   }
-  const NOISE = { attack: 'fight', found: 'found', built: 'build', capture: 'war', war: 'war', study: 'study', offer: 'offer', deal: 'offer', find: 'study' };
+  const NOISE = { attack: 'fight', found: 'found', built: 'build', capture: 'war', fort: 'build', war: 'war', study: 'study', offer: 'offer', deal: 'offer', find: 'study' };
   const rivalsInSight = () => S.units.filter(u => u.owner !== S.you && seen(u.i) === 2).map(u => u.id).join();
   async function act(action, after) {
     if (busy) return;
@@ -238,7 +248,7 @@
   function tell(ev) {
     for (const e of ev) {
       if (e.seen === false) continue;
-      if ((e.type === 'find' || e.type === 'note') && e.text) say(e.text, 3500);
+      if (['find', 'note', 'fort'].includes(e.type) && e.text) say(e.text, 3500);
       if (e.type === 'salvage') say(`Recovered ${e.salt} gold.`);
       if (e.type === 'deal') say(e.deal === 'gift' ? 'Your gift was received.' : `${D.offers[e.deal].name} agreed.`);
       if (e.type === 'war') say(`You are at war with ${nameOf(e.a === S.you ? e.b : e.a)}.`);
@@ -328,7 +338,7 @@
     focus(t.i, 1.1);
     panel({
       title: `The sea has left ${esc(t.name)}`,
-      body: '<p>Choose how the city responds. This happens once.</p>' + Core.answers(S, id).map(o => { const a = D.answers[o.id]; return `<button class="row" data-act="answer:${id}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(o.ok ? { follow: 'coast', dig: 'inland', channel: 'canal' }[o.id] : 'lock')}<span class="t"><span class="n">${esc(a.name)}</span><span class="d">${esc(a.blurb)}${o.ok ? '' : ` <b>${esc(o.why)}</b>`}</span></span></button>`; }).join(''),
+      body: `<p>Choose how the city responds. This happens once.</p>${people(S.you) === 'jade' ? `<p class="note"><b>${esc(D.peoples.jade.ability.name)}.</b> ${esc(D.peoples.jade.ability.text)}</p>` : ''}` + Core.answers(S, id).map(o => { const a = D.answers[o.id]; return `<button class="row" data-act="answer:${id}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(o.ok ? { follow: 'coast', dig: 'inland', channel: 'canal' }[o.id] : 'lock')}<span class="t"><span class="n">${esc(a.name)}</span><span class="d">${esc(o.cost != null ? a.blurb.replace(/\d+ gold/, `${o.cost} gold`) : a.blurb)}${o.ok ? '' : ` <b>${esc(o.why)}</b>`}</span></span></button>`; }).join(''),
       onClose: refresh
     });
   }
@@ -371,7 +381,7 @@
     }));
   }
   function turnsLeft(t) { const y = Core.yields(S, t.id).work, n = Math.ceil((t.build.need - t.build.have) / Math.max(1, y)); return Math.max(1, n); }
-  const BICON = { store: 'food', farm: 'food', harbour: 'harbour', workshop: 'work', school: 'lore', walls: 'shield', market: 'salt', saltworks: 'salt', pumps: 'canal', drill: 'sword' };
+  const BICON = { store: 'food', farm: 'food', harbour: 'harbour', workshop: 'work', school: 'lore', walls: 'shield', market: 'salt', saltworks: 'salt', pumps: 'canal', homes: 'pop', drill: 'sword' };
   function iconFor(kind, id) {
     if (kind === 'unit') return playing ? info(id, S.you).icon : id;
     if (kind === 'work') return id === 'fund' ? 'salt' : 'great';
@@ -437,7 +447,7 @@
       if (undo && undo.unit === u.id) a.push(btn('Undo move', 'undo', 'plain', 'undo'));
       if (u.beached) a.push(btn('Salvage for gold', `salvage:${u.id}`, 'plain', 'salvage'));
       if (canFound(u) && mainAction().icon === 'city') a.push(btn('Skip turn', `skip:${u.id}`, 'plain', 'skip'));
-      if (u.kind === 'spear' && people(u.owner) === 'crimson' && K.sig && !S.tiles[u.i].fort && !Core.isSea(S, u.i) && !u.acted) a.push(btn('Build fort', `fort:${u.id}`, 'plain', 'fort'));
+      if (!Core.fortBar(S, u.id)) a.push(btn('Build fort', `fort:${u.id}`, 'plain', 'fort'));
       if (u.order != null) a.push(btn('Stop', `wake:${u.id}`, 'plain', 'close'));
       else a.push(btn(u.asleep ? 'Wake' : 'Rest', `${u.asleep ? 'wake' : 'sleep'}:${u.id}`, 'plain', 'sleep'));
     }
@@ -464,7 +474,7 @@
     const y = {}; for (const k of ['food', 'work', 'salt', 'lore']) y[k] = ((g.yields || {})[k] || 0) + ((fd && fd.yields || {})[k] || 0);
     let sub = sea ? (w ? `Becomes land at the end of turn ${falls()[w - 1] || w}` : 'Never dries out') : esc(g.blurb || '');
     if (t.ground === 'mud' && !sea && t.bared) sub = `New land. It settles in ${plural(Math.max(1, t.bared + D.mudTurns - S.turn), 'turn')}.`;
-    return `<div class="head"><h3>${esc(name)}<span class="sub">${sub}</span></h3>${X}</div>${GO.some(k => y[k]) ? `<div class="note">${yields(y)}</div>` : ''}${fd ? `<p class="note"><b>${esc(fd.name)}.</b> ${esc(fd.blurb || '')}</p>` : ''}${t.owner >= 0 ? `<p class="note mute">${t.owner === S.you ? 'Your land' : 'Land of the ' + esc(S.players[t.owner].name)}</p>` : ''}`;
+    return `<div class="head"><h3>${esc(name)}<span class="sub">${sub}</span></h3>${X}</div>${GO.some(k => y[k]) ? `<div class="note">${yields(y)}</div>` : ''}${fd ? `<p class="note"><b>${esc(fd.name)}.</b> ${esc(fd.blurb || '')}</p>` : ''}${t.fort != null ? `<p class="note"><b>Fort.</b> Built by ${t.fort === S.you ? 'you' : 'the ' + esc(S.players[t.fort].name)}. Units here defend better.</p>` : ''}${t.owner >= 0 ? `<p class="note mute">${t.owner === S.you ? 'Your land' : 'Land of the ' + esc(S.players[t.owner].name)}</p>` : ''}`;
   }
   const LEAN = [['balanced', 'Even', 'balanced'], ['food', 'Food', 'food'], ['work', 'Industry', 'work'], ['salt', 'Gold', 'salt'], ['lore', 'Study', 'lore']];
   function townSheet(t) {
@@ -600,7 +610,7 @@
   // ---- Commands from buttons
   const DO = {
     main() { clearHint(); mainAction().run(); },
-    continue() { const s = loadSave(); if (!s) return title(); S = s.state; hist = s.hist || []; skipped = new Set(s.skipped || []); enter(s.cam || View.camera()); },
+    continue() { const s = loadSave(); if (!s) return title(); try { S = s.state; hist = s.hist || []; skipped = new Set(s.skipped || []); enter(s.cam || View.camera()); } catch (e) { console.error(e); store.del(SAVE); title(); say('That save could not be opened. Start a new game.', 5000); } },
     new: newGame, start, help, menu, power, rivals, research, offers,
     pickpeople(p) { keepSeed(); setup.people = p; repaintSetup(); }, picklevel(l) { keepSeed(); setup.level = l; repaintSetup(); },
     sound(_, b) { Sound.start(); Sound.toggle(); if ($('title').hidden) menu(); else title2(); },
@@ -610,7 +620,7 @@
     results() { $('busy').hidden = true; gameOver(); },
     close() { closePanel(); }, deselect() { select(null); }, cancel() { pending = null; refresh(); }, undo: takeBack,
     skip(id) { skip(+id); }, wake(id) { act({ type: 'wake', unit: +id }); }, sleep(id) { act({ type: 'sleep', unit: +id }, () => { if ((unit(+id) || {}).asleep) sel = null; }); },
-    fort(id) { act({ type: 'fort', unit: +id }, () => { say('Fort built. Units standing here defend better.'); Sound.play('build'); }); },
+    fort(id) { act({ type: 'fort', unit: +id }); },
     salvage(id) { act({ type: 'salvage', unit: +id }); },
     picker(id) { picker(+id); hint('pick', 'One thing at a time. A harbour is strong while the city touches the sea.'); },
     make(t, kind, id) { closePanel(true); act({ type: 'build', town: +t, kind, id }, () => { sel = null; }); },
