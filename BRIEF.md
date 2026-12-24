@@ -70,6 +70,14 @@ View.onframe = fn   // called each rendered frame so labels can follow      View
 ```
 **js/ui.js, js/sound.js, js/app.js, index.html, style.css** (owner: interface). DOM interface, gestures, turn flow, save/load, sound.
 
+## Core as landed (wins over the block above)
+- offer: `{type:'offer', to, kind:'trade'|'open'|'gift'|'truce'|'war'}`; the `deal` event carries it as `deal`; pending offers: `state.offers [{id, from, type, until}]`.
+- `tile.town` = city standing on that tile only; `tile.by` = city that owns it. Sea tiles have ground `shallow` or `deep`.
+- Great works: `Core.DATA.works` (causeway, archive, dome, gate1-3, repeatable `fund`); `town.has` can contain their ids.
+- Helpers: `answers(s,townId)->[{id,ok,why,sites?}]`, `reasons(s,a,b)`, `offerBar(s,from,to,kind)`, `buyCost(s,townId)`, `nextEbb(s)`, `maxHp(town)`, `wouldAccept(s,to,kind)`. Text in `DATA.answers`, `DATA.offers`.
+- Moves beyond reach are allowed: the unit gets `order` and carries on. Extra events `stranded{town,i,text}`, `moved{town,from,i}`; extra action `wake{unit}`.
+- **New land rule:** at a Sea Fall, new land goes to the nearest city within 3 tiles and pays its owner 4 gold and 2 knowledge per tile. Event `claim`; the round-up must show it.
+
 ## Platforms
 Phone portrait first (360-430 wide), then landscape and desktop (mouse, wheel, keys). Touch targets 44px+, text 15px+. 60fps goal, 30 floor on a mid phone; render only when something changes or water needs it. Safe areas. Saves in localStorage inside try/catch.
 
