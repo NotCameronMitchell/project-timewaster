@@ -263,7 +263,7 @@ const DATA = {
     { id: 'war', name: 'Declare war', blurb: 'Cancels every deal between you and lets both sides attack.' }
   ]),
   abilities: { roadMove: 1, armyCost: 0.88, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 2, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 2, studyOff: 0.03, studyMax: 0.3, metGold: 1, floodTurns: 1, siltFood: 1, siltGold: 1, waterFood: 1, canalCost: 15, dealGold: 4, marketLore: 5 },
-  tune: { closing: 58, pressFrom: 17, peaceWait: 5, refuseWait: 12, workFloor: 3, spoils: 60, shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 120, bareGold: 4, wonGold: 14, wonLore: 7, canalFood: 4, canalWork: 4, canalGold: 3, stakeCrowd: 3, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
+  tune: { giftMemory: 10, closing: 58, pressFrom: 17, peaceWait: 5, refuseWait: 12, workFloor: 3, spoils: 60, shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 120, bareGold: 4, wonGold: 14, wonLore: 7, canalFood: 4, canalWork: 4, canalGold: 3, stakeCrowd: 3, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
     power: { pop: 3, land: 1, newLand: 5, held: 6, tier: 3, great: 20, gate: 10, home: 20 } }
 };
 const A = DATA.abilities, T = DATA.tune, W0 = 30, H0 = 22, GOODS = ['food', 'work', 'salt', 'lore'], LEANS = ['balanced', 'food', 'work', 'salt', 'lore'];
@@ -1154,9 +1154,11 @@ function startWar(s, a, b, ev) {
   for (const u of s.units) if (u.owner === a || u.owner === b) u.order = null;
   refreshStance(s); const met = s.players[s.you].met; ev.push({ type: 'war', a, b, seen: a === s.you || b === s.you || (met.includes(a) && met.includes(b)) });
 }
+/** Turns of the gifts a sent b lately. Each one makes the next count for half as much. */
+const giftsTo = (s, a, b) => ((s.players[a].gifts || {})[b] || []).filter(t => s.turn - t < T.giftMemory);
 function sign(s, a, b, type, ev) {
   const A = s.players[a], B = s.players[b];
-  if (type === 'gift') { A.salt -= DATA.offers.gift.cost; B.salt += DATA.offers.gift.cost; mood(s, b, a, 12); }
+  if (type === 'gift') { A.salt -= DATA.offers.gift.cost; B.salt += DATA.offers.gift.cost; const l = giftsTo(s, a, b); mood(s, b, a, Math.max(1, Math.round(12 / 2 ** l.length))); (A.gifts || (A.gifts = {}))[b] = l.concat(s.turn); }
   else {
     if (type === 'truce') { A.war = A.war.filter(q => q !== b); B.war = B.war.filter(q => q !== a); } else { mood(s, a, b, 3); mood(s, b, a, 3); }
     const until = s.turn + DATA.offers[type].turns; for (const [x, y] of [[A, b], [B, a]]) { x.deals = x.deals.filter(d => !(d.with === y && d.type === type)); x.deals.push({ with: y, type, until }); }
@@ -1170,6 +1172,7 @@ function offerBar(s, a, b, type) { // reason an offer cannot even be made, or ''
   if (type === 'truce') return w ? '' : 'You are not at war.';
   if (type === 'war') return w ? 'You are already at war.' : tr ? `The truce holds until turn ${tr.until}.` : '';
   if (w) return 'You are at war. Agree a truce first.';
+  if (type === 'gift' && giftsTo(s, a, b).includes(s.turn)) return a === s.you ? `You have already sent the ${B.name} a gift this turn.` : 'A gift was already sent this turn.';
   if (type === 'gift') return A.salt < DATA.offers.gift.cost ? `You need ${DATA.offers.gift.cost} gold.` : '';
   return deal(s, a, b, type) ? 'You already have this deal.' : '';
 }
