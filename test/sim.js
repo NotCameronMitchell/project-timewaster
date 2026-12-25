@@ -21,6 +21,7 @@ const STYLES = {
 };
 
 STYLES.r_follow = { ...STYLES.reader, only1: 'follow' }; STYLES.r_canal = { ...STYLES.reader, only1: 'channel' };
+STYLES.r_stake = { ...STYLES.reader, noStake: 1 }; STYLES.b_stake = { ...STYLES.blind, stakes: 1 };
 STYLES.r_site = { ...STYLES.reader, noSite: 1 }; STYLES.r_build = { ...STYLES.reader, noBuild: 1 }; STYLES.r_ans = { ...STYLES.reader, noAns: 1 };
 function later(s, fn) { // evaluate as if the next Sea Fall had happened
   const ch = []; for (const t of s.tiles) if (t.elev === s.sea - 1 && t.bed) { ch.push([t, t.ground]); t.ground = t.bed; } s.sea--; const r = fn(); s.sea++; for (const [t, g] of ch) t.ground = g; return r;
@@ -75,15 +76,23 @@ function chooseBuild(s, t, st) {
     if (v > bv) { bv = v; b = o; }
   } return b;
 }
+// what a scripted player makes of a discovery's effects
+const LIKES = { food: 0.8, work: 1, salt: 0.8, lore: 0.9, pop: 16, stake: 4, reveal: 1, hurt: -1.5, unit: 0, mood: 0.4 };
+function decide(s, st) { // city starts, discoveries, ambitions and the shoreline
+  for (const t of mineT(s)) if (t.start === null) { const o = C.starts(s, t.id).filter(q => q.ok).map(q => q.id), want = st.ebb && !st.noStake && s.turn > 3 ? ['shore', 'fishing', 'quarry'] : ['fishing', 'quarry', 'fields']; act(s, { type: 'start', town: t.id, choice: want.find(k => o.includes(k)) || o[0] }); }
+  if (s.event) { const d = D.events[s.event.id].choices; let b = null, bv = -99; for (const c of s.event.choices) if (c.ok) { const e = d[c.id].do; let v = 0; for (const k in e) v += k === 'boon' ? e.boon[1] * e.boon[2] * 0.7 : k === 'unit' ? 14 : e[k] * LIKES[k]; if (v > bv) { bv = v; b = c; } } act(s, { type: 'choose', choice: b.id }); }
+  const am = s.ambition.offers; if (am) { const rank = ['settle', 'explore', 'salvage', 'build', 'learn', 'seabed', 'trade', 'people', 'grow', 'spread', 'army', 'shoreline', 'stakes', 'battle', 'wealth', 'wonder']; act(s, { type: 'ambition', id: am.slice().sort((a, b) => rank.indexOf(a.id) - rank.indexOf(b.id))[0].id }); }
+  if ((st.ebb || st.stakes) && !st.noStake) for (let k = 0; k < 2 && C.nextEbb(s) <= 6; k++) { const c = C.claims(s).filter(q => q.ok && q.by !== 0 && q.mine > 0 && q.mine + 3 > q.strength && s.players[0].salt - q.stakeCost > 15).sort((a, b) => b.mine - a.mine || a.stakeCost - b.stakeCost)[0]; if (!c) break; act(s, { type: 'stake', to: c.i }); }
+}
 function playTurn(s, st) {
   if (st.lazy) { // founds one city, then takes the first thing offered and never moves a unit
     for (const o of C.todo(s)) { if (o.type === 'unit' && !mineT(s).length) act(s, { type: 'found', unit: o.id }); if (o.type === 'study') act(s, { type: 'study', id: C.studies(s).find(q => q.ok).id }); if (o.type === 'build') { const c = C.options(s, o.id).filter(q => q.ok && q.kind !== 'unit')[0]; act(s, { type: 'build', town: o.id, kind: c.kind, id: c.id }); } }
   }
-  if (st.wait) return; const pl = s.players[0]; let guard = 0;
+  if (st.wait) return; const pl = s.players[0]; let guard = 0; decide(s, st);
   for (const t of mineT(s)) if (t.stranded && !t.answer) {
     if (!st.ebb || st.noAns) act(s, { type: 'answer', town: t.id, choice: 'dig' }) ; else { const a = C.answers(s, t.id); if (a[2].ok && t.pop >= 3 && st.only1 !== 'follow') act(s, { type: 'answer', town: t.id, choice: 'channel' }); else if (a[0].ok && st.only1 !== 'channel' && t.pop <= 6 && a[0].gain > 3) act(s, { type: 'answer', town: t.id, choice: 'follow' }); else act(s, { type: 'answer', town: t.id, choice: 'dig' }); }
   }
-  for (const o of s.offers.slice()) act(s, { type: 'reply', offerId: o.id, yes: !(st.war && o.type === 'truce') });
+  for (const o of s.offers.slice()) act(s, { type: 'reply', offerId: o.id, yes: o.type === 'demand' ? !st.war && pl.salt > 30 : !(st.war && o.type === 'truce') });
   if (!st.unit) for (const q of pl.met) { if (st.war && !C.offerBar(s, 0, q, 'open')) act(s, { type: 'offer', to: q, kind: 'open' }); if (!C.offerBar(s, 0, q, 'trade')) act(s, { type: 'offer', to: q, kind: 'trade' }); if (!st.war && !C.offerBar(s, 0, q, 'truce')) act(s, { type: 'offer', to: q, kind: 'truce' }); }
   const kept = pl.war.filter(q => s.towns.some(t => t.cap >= 0 && t.owner === q));   // once a rival's capital is taken, turn on the next
   if (st.war && (st.unit ? !pl.war.length : kept.length < (mineU(s).filter(u => u.kind === 'crab').length >= 4 ? 2 : 1))) { const army = mineU(s).filter(u => !D.units[u.kind].civil && !D.units[u.kind].scout); if (army.length >= (st.unit ? 3 : 5)) { const l = []; for (const t of s.towns) if (t.owner !== 0 && pl.seen[t.i] && !C.offerBar(s, 0, t.owner, 'war')) l.push([Math.min(...mineT(s).map(m => C.dist(m.i, t.i)), 99) - (t.cap >= 0 && !st.unit ? 4 : 0), t.owner]); l.sort((a, b) => a[0] - b[0]); if (l.length && l[0][0] < 14) act(s, { type: 'offer', to: l[0][1], kind: 'war' }); } }
@@ -122,6 +131,8 @@ function check(s) {
   s.tiles.forEach((q, i) => { if (q.town !== null && !s.towns.some(t => t.id === q.town && t.i === i)) bad('ghost city'); if (q.by !== null && !s.towns.some(t => t.id === q.by && t.owner === q.owner)) bad('ghost land'); if (!D.ground[q.ground]) bad('ground'); });
   s.tiles.forEach((q, i) => { if (q.fort !== null && (!s.players[q.fort] || C.isSea(s, i) || q.town !== null)) bad('fort'); });
   for (const p of s.players) { if (!(p.salt >= 0)) bad('gold ' + p.salt); for (const w of p.war) if (!s.players[w].war.includes(p.id)) bad('one-sided war'); }
+  if (s.event && !s.event.choices.some(c => c.ok)) bad('no answer to a discovery'); for (const k in s.stakes) if (s.tiles[k].elev >= s.sea) bad('stake on dry land'); for (const t of s.towns) if (!Number.isFinite(t.food + t.spare + t.need) || t.spare < 0) bad('city stores');
+  if (!s.over && s.you === 0 && s.players[0].alive) for (const t of s.towns) if (t.owner === 0 && t.start === null && !C.starts(s, t.id).some(q => q.ok)) bad('no way to begin');
   const l = C.todo(s); if (!s.over && l[l.length - 1].type !== 'end') bad('todo has no end');
   for (const o of l) { if (o.type === 'build' && !C.options(s, o.id).some(q => q.ok)) bad('nothing to build'); if (o.type === 'answer' && !C.answers(s, o.id).some(q => q.ok)) bad('nothing to answer'); if (o.type === 'study' && !C.studies(s).some(q => q.ok)) bad('nothing to study'); }
 }
@@ -132,11 +143,12 @@ function fuzz(n) {
     while (!s.over) {
       for (let k = 0; k < 14 && !s.over; k++) {
         const any = l => r(8) ? pick(l) : pick(junk), U = any(s.units.filter(u => u.owner === 0 || !r(6)).map(u => u.id).concat(0)), T = any(s.towns.filter(t => t.owner === 0 || !r(6)).map(t => t.id).concat(0)), I = () => any([r(660), ...Object.keys(C.reach(s, U)).map(Number), ...C.targets(s, U)]);
-        const a = pick([null, { type: pick(junk) }, { type: 'move', unit: U, to: I() }, { type: 'move', unit: U, to: I() }, { type: 'attack', unit: U, to: I() }, { type: 'attack', unit: U, to: I() }, { type: 'found', unit: U }, { type: 'fort', unit: U }, { type: 'sleep', unit: U }, { type: 'wake', unit: U }, { type: 'salvage', unit: r(5) ? 0 : U },
+        const a = pick([null, { type: pick(junk) }, { type: 'move', unit: U, to: I() }, { type: 'move', unit: U, to: I() }, { type: 'attack', unit: U, to: I() }, { type: 'attack', unit: U, to: I() }, { type: 'found', unit: U }, { type: 'fort', unit: U }, { type: 'stake', to: any(C.claims(s).map(c => c.i).concat(0)) }, { type: 'stake', to: I() }, { type: 'start', town: T, choice: any(Object.keys(D.starts)) }, { type: 'choose', choice: any([0, 1, 2]) }, { type: 'ambition', id: any((s.ambition.offers || []).map(o => o.id).concat('explore')) }, { type: 'sleep', unit: U }, { type: 'wake', unit: U }, { type: 'salvage', unit: r(5) ? 0 : U },
           { type: 'build', town: T, kind: any(['unit', 'building', 'work']), id: any(Object.keys(D.units).concat(Object.keys(D.buildings), Object.keys(D.works))) }, ...(o => o.length ? [0, 1, 2].map(() => ({ type: 'build', town: T, kind: pick(o).kind, id: pick(o).id })) : [null])(C.options(s, T).filter(q => q.ok)), { type: 'buy', town: T }, { type: 'lean', town: T, lean: any(['food', 'lore', 'balanced']) }, { type: 'study', id: any(Object.keys(D.crafts)) },
-          { type: 'answer', town: T, choice: any(['follow', 'dig', 'channel']), to: r(2) ? undefined : I() }, { type: 'offer', to: any([0, 1, 2, 3]), kind: any(['trade', 'open', 'gift', 'truce', 'war']) }, { type: 'reply', offerId: any(s.offers.map(o => o.id).concat(0)), yes: !!r(2) }]);
+          { type: 'answer', town: T, choice: any(['follow', 'dig', 'channel']), to: r(2) ? undefined : I() }, { type: 'offer', to: any([0, 1, 2, 3]), kind: any(['trade', 'open', 'gift', 'truce', 'war', 'shore', 'demand']) }, { type: 'reply', offerId: any(s.offers.map(o => o.id).concat(0)), yes: !!r(2) }]);
         const before = JSON.stringify(s), res = C.act(s, a); done++; if (typeof res.ok !== 'boolean' || typeof res.why !== 'string' || !Array.isArray(res.events)) throw new Error('bad result'); if (res.ok) ok++; else { if (!res.why) throw new Error('no reason: ' + JSON.stringify(a)); if (JSON.stringify(s) !== before) throw new Error('refused action changed the state: ' + JSON.stringify(a) + ' ' + res.why); } check(s);
-        for (const j of [U, T, I()]) { C.preview(s, U, j); C.path(s, U, j); C.siteScore(s, 0, j); C.yields(s, j); C.options(s, j); C.willBare(s, j); C.near(j, 2); C.answers(s, j); }
+        for (const j of [U, T, I()]) { C.preview(s, U, j); C.path(s, U, j); C.siteScore(s, 0, j); C.yields(s, j); C.options(s, j); C.willBare(s, j); C.near(j, 2); C.answers(s, j); C.starts(s, j); C.leans(s, j); C.stakeCost(s, j); }
+        if (JSON.stringify([C.claims(s), C.bestBuys(s), C.quiet(s)]).includes('undefined')) throw new Error('bad query'); for (const b of C.bestBuys(s)) if (b.ok && !C.act(JSON.parse(JSON.stringify(s)), b.action).ok) throw new Error('bad advice ' + JSON.stringify(b));
       }
       if (s.over) break; const twin = JSON.parse(JSON.stringify(s)); C.act(s, { type: 'endTurn' }); C.act(twin, { type: 'endTurn' }); if (JSON.stringify(s) !== JSON.stringify(twin)) throw new Error('a saved game played out differently'); check(s); s = twin;
     }
