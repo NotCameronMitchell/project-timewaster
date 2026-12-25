@@ -9,76 +9,124 @@ const T3 = root.THREE;
 const DATA = {
   crimson: { name: 'Vespasian', title: 'Emperor of Rome', lines: {
     meet: 'So the water goes out and a neighbour walks in. Good. I was running short of people to tax.',
-    warm: 'You pay on time and you talk plainly. I wish the Senate would take lessons.',
+    warm: 'You talk plainly and you waste nothing. I wish the Senate would take lessons.',
     cold: 'I have finished other men\u2019s wars before. I would rather not add yours to the bill.',
     war: 'A pity. Soldiers cost more than walls. I will have to take the difference from you.',
-    deal: 'Fair terms. I read them twice, looking for the trick, and found none.' } },
+    deal: 'Fair terms. I read them twice, looking for the trick, and found none.',
+    truce: 'Very well, a truce. Ten turns of quiet costs less than ten turns of soldiers.',
+    demand: 'My treasury has a gap in it. Fill it with gold, and I will think well of you.',
+    win: 'The books balance, the roads are dry, and everyone owes me something. I call that a victory.',
+    lose: 'I began as a soldier with muddy boots. I suppose I can end as one. See that the city is swept.' } },
   jade: { name: 'Indravarman I', title: 'King of the Khmer', lines: {
     meet: 'The sea leaves. My reservoirs stay full. Come and see what patience can build.',
     warm: 'Water shared between friends goes further than water guarded. Sit with me.',
     cold: 'I have moved rivers that were less trouble than you. Think before you speak again.',
     war: 'You have broken something calm. It will be a long time before it is calm again.',
-    deal: 'Agreed. Like a good canal, this should serve us both for years.' } },
+    deal: 'Agreed. Like a good canal, this should serve both banks.',
+    truce: 'Let the water settle, then. For ten turns no one will stir it.',
+    demand: 'You have learned things my builders have not. Share that knowledge, and I will remember it kindly.',
+    win: 'A reservoir fills one season at a time. Look at it now. It holds the whole sky.',
+    lose: 'The banks have given way. Water is patient. It will remember where the channels were.' } },
   gold: { name: 'Mansa Sulayman', title: 'Mansa of Mali', lines: {
     meet: 'You crossed a drying sea to stand here. Rest first. Then tell me what you hope to buy.',
     warm: 'My scales are honest and my roads are safe. You are welcome on both.',
     cold: 'I count everything, friend. That includes the soldiers you did not mention.',
     war: 'My guard has waited a long time under that parasol. Now you will meet them.',
-    deal: 'Then it is weighed and settled. May neither of us need to weigh it again.' } },
+    deal: 'Then it is weighed and settled. When it runs out, we will weigh it again.',
+    truce: 'Put the weapons outside the door. For ten turns, only scales will be used here.',
+    demand: 'I have counted your gold twice. Part of it would sit better on my side of the scale.',
+    win: 'Weigh it however you like. The scale comes down in the same place, and it is mine.',
+    lose: 'The scale has tipped, and I will not put my thumb on it. Count carefully after me.' } },
   azure: { name: 'Rajendra I', title: 'Emperor of the Cholas', lines: {
     meet: 'They told me the sea was shrinking. I only see new coasts to reach. Yours, for one.',
-    warm: 'My captains speak well of your harbours. That is not praise they give away.',
+    warm: 'My captains speak well of your people. That is not praise they give away.',
     cold: 'My fleet goes where I look. Be glad I am still looking at the horizon.',
-    war: 'Count the sails, if you have the time. They are already past your shoals.',
-    deal: 'Good. I will send ships that carry cargo this time.' } },
+    war: 'Count my sails, if you have the time. You will be seeing more of them.',
+    deal: 'Good. My captains will be told tonight, and they do as they are told.',
+    truce: 'I have called my captains back. For ten turns they will only fish.',
+    demand: 'Your stakes stand on a shore my cities can see. Pull them up.',
+    win: 'I went looking for the last coast. I have reached it, and there is my banner.',
+    lose: 'The tide took the sea from me, and then the rest. I did love the sound of it.' } },
   persia: { name: 'Atossa', title: 'Queen of Persia', lines: {
     meet: 'I have watched kings come through that gate all my life. Let us see how you walk.',
     warm: 'You listen before you answer. It is rarer than purple, and I value it more.',
-    cold: 'Your last message was badly judged. I will let you try once more.',
+    cold: 'You have judged me badly so far. I will let you try once more.',
     war: 'I advised against this. I have now stopped advising against it.',
-    deal: 'It is written down and sealed. My house does not forget what it seals.' } },
+    deal: 'It is written down and sealed. My house does not forget what it seals.',
+    truce: 'Ten turns of peace, then. I will have it sealed before anyone changes his mind.',
+    demand: 'A queen does not haggle over gold. I am asking for it, and politely.',
+    win: 'I have seen kings win battles and lose everything after. I made sure we did it the other way round.',
+    lose: 'I have outlived louder houses than this one. Let it be written that we did not beg.' } },
   mongol: { name: 'T\u00f6regene Khatun', title: 'Regent of the Mongols', lines: {
     meet: 'My riders found your border before you did. The sea is leaving us good grass. Shall we divide it?',
-    warm: 'You kept your word when it was dull to do so. That counts with me.',
+    warm: 'You do not flatter me and you do not fidget. That counts with me.',
     cold: 'Everyone in this tent wants something. You are the only one pretending not to.',
     war: 'I have moved your piece off the map. The rest is only riding.',
-    deal: 'Done. A rider leaves tonight, and every camp will know it by morning.' } },
+    deal: 'Done. A rider leaves tonight, and every camp will know it by morning.',
+    truce: 'Loosen the bows. For ten turns the horses can get fat.',
+    demand: 'My camps are hungry. Send food, and I will call it friendship.',
+    win: 'They argued about who should lead. While they argued, I finished the game.',
+    lose: 'So the last piece is mine, and it is taken. Strike the tent. Leave the fire burning.' } },
   inca: { name: 'Topa Inca Yupanqui', title: 'Sapa Inca', lines: {
     meet: 'From up here I watched the sea step back. My roads are already on their way down to it.',
     warm: 'Your runners and mine know each other\u2019s names now. That is how a road becomes safe.',
     cold: 'I do not chase. I build a road to the place, and then I arrive.',
     war: 'The road to your city is finished. You should have asked what it was for.',
-    deal: 'It is tied into the record, knot by knot. We will both keep it.' } },
+    deal: 'It is tied into the record, knot by knot. We will both keep it.',
+    truce: 'My runners are carrying the word now. For ten turns the road is for walking.',
+    demand: 'My storehouses feed every road. Yours can feed this one. Send food.',
+    win: 'I climbed until there was nothing higher to climb. The view was worth the stairs.',
+    lose: 'The bridges are cut and the road ends here. Someone will walk it again. Roads are stubborn.' } },
   aztec: { name: 'Itzcoatl', title: 'Ruler of Tenochtitlan', lines: {
     meet: 'We raised a city out of a lake while others laughed. Now the lakes are leaving. Speak quickly.',
     warm: 'I know what it is to have few friends. I look after the ones I have.',
     cold: 'I paid tribute once. I remember exactly how it felt, and I will not again.',
     war: 'Good. I was tired of being polite.',
-    deal: 'We have an alliance. I have won everything I own with one of those.' } },
+    deal: 'Agreed. I kept every bargain that I made as an equal. I will keep this one.',
+    truce: 'A truce, then. Ten turns. I will count every one of them.',
+    demand: 'Those stakes of yours are close to my cities. Take them out, or I will remember them.',
+    win: 'We were given a swamp and told to be grateful. Look at what stands on it now.',
+    lose: 'We built on water once, with nothing. Do not think this is the worst morning I have seen.' } },
   ottoman: { name: 'Mehmed II', title: 'Sultan of the Ottomans', lines: {
     meet: 'Every wall is a question. I hear yours used to have the sea in front of it.',
     warm: 'You bring me maps and good arguments. Stay for supper. We will spoil both.',
-    cold: 'I have had your walls drawn from four sides. The drawings are very good.',
-    war: 'The guns are on the road. I suggest you spend the time reading.',
-    deal: 'Signed. Now show me that map again. I think your coast is wrong.' } },
+    cold: 'I have had your cities drawn from four sides. The drawings are very good.',
+    war: 'My army has its orders. I suggest you spend the time reading.',
+    deal: 'Signed. Now show me your map again. I think the coast is wrong.',
+    truce: 'Ten turns of truce. Good. I have a great many books to finish.',
+    demand: 'I am building something large, and it is short of gold. You could fix that today.',
+    win: 'I drew this map when I was a boy. It has taken a while for the world to agree with it.',
+    lose: 'I always wanted to know how a great city falls. I had hoped to read about it.' } },
   han: { name: 'Deng Sui', title: 'Empress Dowager of Han', lines: {
     meet: 'Forgive the wait. The rivers moved, and people had to eat before I could be polite.',
     warm: 'Your letters are short and true. I have asked my clerks to copy the habit.',
     cold: 'I read reports until the lamps go out. Yours do not agree with each other.',
     war: 'I cut the palace kitchens to feed soldiers. Consider how serious that makes me.',
-    deal: 'Accepted. Two copies, please. I trust you, and I also trust copies.' } },
+    deal: 'Accepted. Two copies, please. I trust you, and I also trust copies.',
+    truce: 'Let the soldiers go home and sleep. We have ten turns. Let us use them well.',
+    demand: 'Your scholars know things that would help my people. Send me what they know. I will read all of it.',
+    win: 'The granaries are full and the reports agree. I believe I will put the lamp out early tonight.',
+    lose: 'The fault is mine, and I have written it down so. Please see that the people are fed.' } },
   aksum: { name: 'Endubis', title: 'King of Aksum', lines: {
     meet: 'This was struck this morning. My face, my name, my weight in gold. Now you know who I am.',
-    warm: 'Merchants ask for my coin in your ports. You have been a good neighbour to it.',
+    warm: 'Merchants take my coin in your markets. You have been a good neighbour to it.',
     cold: 'Bad money and bad friends sound the same when you drop them on stone.',
     war: 'My mint has stopped making coins. It is making spear heads.',
-    deal: 'Then we both gain. Keep the coin. It will remind you of the terms.' } },
+    deal: 'Then we both gain. Keep the coin. It will remind you of the terms.',
+    truce: 'A truce is like a coin. It has two sides and one value. Ten turns, then.',
+    demand: 'Your stakes are on a shore that should be mine. Remove them, and we stay friends.',
+    win: 'Strike a new coin today. The same face as before. This time everyone will know it.',
+    lose: 'Melt the gold if you must. My face has been on it, and gold has a long memory.' } },
   egypt: { name: 'Sobekneferu', title: 'King of Upper and Lower Egypt', lines: {
     meet: 'When water falls, Egypt plants. You may watch, or you may bring seed.',
     warm: 'You came back with full hands and no demands. Walk beside me.',
     cold: 'I took a throne nobody meant for me. Do not suppose I will be talked out of a field.',
     war: 'The river takes what stands in its way. Today I am the river.',
-    deal: 'It is good. We will both be eating from this by harvest.' } }
+    deal: 'It is good. What we plant together, we both tend.',
+    truce: 'The flood is over for now. For ten turns we both may sow.',
+    demand: 'My granaries are lower than I like. Send food, and I will speak well of you.',
+    win: 'They said this crown would not fit me. It has stopped being a question.',
+    lose: 'I ruled in my own name. Carve that part deep. The sand can have the rest.' } }
 };
 const PEOPLE = { crimson: '#d63b34', jade: '#2f9468', gold: '#efb12c', azure: '#3f6fd1', persia: '#7d4bb0', mongol: '#58b9dc', inca: '#e8752a', aztec: '#17a39a', ottoman: '#8f2742', han: '#e88fa8', aksum: '#efe6d2', egypt: '#8a5a34' };
 
@@ -1019,8 +1067,8 @@ WHO.egypt = {
 
 /* ---------- director ---------- */
 const HEADS = {};                                   // sampled skulls are the slow part, so they are kept
-const MOODS = { warm: 1, cold: 1, war: 1, deal: 1, meet: 1, calm: 1 };
-function moodOf(s) { if (typeof s === 'number') return s >= 25 ? 'warm' : s <= -60 ? 'war' : s <= -25 ? 'cold' : 'meet'; if (s && typeof s === 'object') s = s.id || s.kind; return MOODS[s] ? s : 'meet'; }
+const MOODS = { truce: 1, demand: 1, win: 1, lose: 1, warm: 1, cold: 1, war: 1, deal: 1, meet: 1, calm: 1 };
+function moodOf(s, moment) { if (MOODS[moment]) return moment; if (typeof s === 'number') return s >= 25 ? 'warm' : s <= -60 ? 'war' : s <= -25 ? 'cold' : 'meet'; if (s && typeof s === 'object') s = s.id || s.kind; return MOODS[s] ? s : 'meet'; }
 // Rough mouth shapes per letter: [open, smile/wide, pucker]
 const VIS = { a: [.95, .1, 0], e: [.55, .5, 0], i: [.45, .6, 0], o: [.75, -.1, .8], u: [.42, -.1, 1], w: [.25, 0, 1], y: [.35, .4, 0], m: [0, 0, .1], b: [0, 0, .1], p: [0, 0, .15], f: [.12, .1, 0], v: [.14, .1, 0], l: [.42, .1, 0], r: [.35, 0, .4], s: [.18, .35, 0], t: [.22, .2, 0], ' ': [.12, 0, 0], '.': [0, 0, 0], ',': [0, 0, 0], '?': [0, 0, 0] };
 const RATE = 19.4;
@@ -1033,17 +1081,22 @@ class Play {
   constructor(stage, id, mood) { this.st = stage; this.id = id; this.d = WHO[id]; this.mood = mood; this.t = 0; this.m = [0, 0, 0]; this.nextBlink = 1.2; this.blinkT = -9; this.dart = [0, 0]; this.nextDart = 2; this.rnd = rng(id.length * 91 + 7); this.last = null; }
   *build(portrait) {
     const d = this.d, st = this.st, gen = person(st, d); let r; d.id = this.id;
-    r = yield* gen; this.r = r; yield; this.portrait = portrait; if (!portrait) { const s = d.set(st, r, this); this.set = s && s.next ? yield* s : s; } else st.paint(-7, (c, X, Y) => { rect(c, d.back || PEOPLE[this.id], -40, -40, 80, 80); glow(c, '#fff4d8aa', -2.2, 2.2, 6); glow(c, '#10202a88', 3.5, -4, 6); }, { brush: 1.6, seed: 4 }); yield; yield* st.flush(); this.lighting(0); d.k0 = st.u.uKey.value.clone(); yield* st.ready(); yield 1;
+    r = yield* gen; this.r = r; yield; this.portrait = portrait; if (!portrait) { const s = d.set(st, r, this); this.set = s && s.next ? yield* s : s; if (this.mood === 'win') this.pomp = triumph(st, this.id); } else st.paint(-7, (c, X, Y) => { rect(c, d.back || PEOPLE[this.id], -40, -40, 80, 80); glow(c, '#fff4d8aa', -2.2, 2.2, 6); glow(c, '#10202a88', 3.5, -4, 6); }, { brush: 1.6, seed: 4 }); yield; yield* st.flush(); this.lighting(0); d.k0 = st.u.uKey.value.clone(); yield* st.ready(); yield 1;
   }
-  lighting() { const l = { ...this.d.light }, m = this.mood; if (m === 'cold') { l.keyI = (l.keyI || 1.9) * .80; l.skyI = (l.skyI || .55) * 1.0; l.gndI = (l.gndI || .3) * .75; l.sky = '#' + new T3.Color(l.sky).lerp(new T3.Color('#6f93c0'), .55).getHexString(); l.keyC = '#' + new T3.Color(l.keyC).lerp(new T3.Color('#dfe8ff'), .45).getHexString(); } if (m === 'war') { l.keyI = (l.keyI || 1.9) * .86; l.skyI = (l.skyI || .55) * .7; l.keyC = '#' + new T3.Color(l.keyC).lerp(new T3.Color('#ff7a48'), .42).getHexString(); l.rimC = '#ff5a30'; l.rimI = 2.4; } if (m === 'warm' || m === 'deal') { l.keyI = (l.keyI || 1.9) * 1.06; l.gndI = (l.gndI || .3) * 1.15; } this.st.light(l); const tint = m === 'cold' ? [.74, .82, .95] : m === 'war' ? [.95, .66, .55] : [1, 1, 1]; for (const p of this.st.back.children) if (p.material.uniforms.uTint) p.material.uniforms.uTint.value.setRGB(...tint); }
+  lighting() { const l = { ...this.d.light }, m = this.mood === 'demand' ? 'cold' : this.mood === 'truce' ? 'deal' : this.mood;
+    if (m === 'win') { l.keyI = (l.keyI || 1.9) * 1.14; l.skyI = (l.skyI || .55) * 1.05; l.gndI = (l.gndI || .3) * 1.3; l.keyC = '#' + new T3.Color(l.keyC).lerp(new T3.Color('#ffd98a'), .45).getHexString(); l.rimC = '#ffd070'; l.rimI = 2.7; }
+    if (m === 'lose') { l.keyI = (l.keyI || 1.9) * .58; l.skyI = (l.skyI || .55) * .95; l.gndI = (l.gndI || .3) * .6; l.sky = '#' + new T3.Color(l.sky).lerp(new T3.Color('#5f7ba4'), .65).getHexString(); l.keyC = '#' + new T3.Color(l.keyC).lerp(new T3.Color('#c4d0e8'), .6).getHexString(); l.rimC = '#8fa8d0'; }
+    if (m === 'cold') { l.keyI = (l.keyI || 1.9) * .80; l.skyI = (l.skyI || .55) * 1.0; l.gndI = (l.gndI || .3) * .75; l.sky = '#' + new T3.Color(l.sky).lerp(new T3.Color('#6f93c0'), .55).getHexString(); l.keyC = '#' + new T3.Color(l.keyC).lerp(new T3.Color('#dfe8ff'), .45).getHexString(); } if (m === 'war') { l.keyI = (l.keyI || 1.9) * .86; l.skyI = (l.skyI || .55) * .7; l.keyC = '#' + new T3.Color(l.keyC).lerp(new T3.Color('#ff7a48'), .42).getHexString(); l.rimC = '#ff5a30'; l.rimI = 2.4; } if (m === 'warm' || m === 'deal') { l.keyI = (l.keyI || 1.9) * 1.06; l.gndI = (l.gndI || .3) * 1.15; } this.st.light(l); const tint = m === 'cold' ? [.74, .82, .95] : m === 'war' ? [.95, .66, .55] : m === 'lose' ? [.46, .54, .68] : m === 'win' ? [1.04, 1, .92] : [1, 1, 1]; for (const p of this.st.back.children) if (p.material.uniforms.uTint) p.material.uniforms.uTint.value.setRGB(...tint); }
   start(line) { this.sc = script(line, this.d.talk - .5); this.off = 0; }
   pose(t) {
-    const P = REST(), S = this.sc, m = this.mood, cold = m === 'cold' ? 1 : 0, war = m === 'war' ? 1 : 0, warm = m === 'warm' || m === 'deal' ? 1 : 0;
+    const P = REST(), S = this.sc, m = this.mood, win = m === 'win' ? 1 : 0, lose = m === 'lose' ? 1 : 0, cold = m === 'cold' ? 1 : m === 'demand' ? .7 : 0, war = m === 'war' ? 1 : 0, warm = m === 'warm' || m === 'deal' || win ? 1 : m === 'truce' ? .45 : 0;
     const talking = S ? ss(S.t0 - .15, S.t0 + .1, t) * (1 - ss(S.t1 - .25, S.t1 + .1, t)) : 0, q = { t0: S ? S.t0 : 1e3, t1: S ? S.t1 : 1e3 + 5, talking, warm, cold, war, hard: max(cold, war), nod: 0, wob };
     q.nod = talking * (.6 * wob(t * 2.3, 5) + .4 * sin(t * 5.1)); const u = this.m; P.jaw = u[0] * .95 * talking; P.puck = u[2] * .38 * talking;
     P.gx = this.dart[0]; P.gy = this.dart[1]; const dx = P.gx, dy = P.gy; P.frown = .5 * cold + .85 * war - .05 * warm; P.squint = .30 * cold + .35 * war + .10 * warm; P.bl = P.br_ = .16 * warm - .15 * war;
     this.d.act(P, t, q, this.r); if (P.gx !== dx) P.gx += dx; if (P.gy !== dy) P.gy += dy;
-    if (m === 'deal' && S) { const n = t - S.t0; P.hp += .20 * exp(-((n - .30) ** 2) / .05) + .13 * exp(-((t - S.t1 - .35) ** 2) / .05); P.bp += .05 * exp(-((n - .30) ** 2) / .09); } const wide = u[1] * .20 * talking; P.sl += wide + .07 + .22 * warm - .34 * cold - .48 * war; P.sr += wide + .07 + .22 * warm - .34 * cold - .48 * war;
+    if (win) { P.hp -= .07 * ss(.5, 2.5, t); P.by += .05 * ss(1, 3, t); }
+    if (lose) { const up = S ? ss(S.t0 - .5, S.t0 + .4, t) * (1 - .75 * ss(S.t1 + .3, S.t1 + 1.8, t)) : .5; P.hp += .26 * (1 - up) + .05; P.gy -= .12 * (1 - up); P.by -= .10; P.bp += .05; P.bl += .20; P.br_ += .20; P.frown += .22; P.squint += .12; P.sl -= .24; P.sr -= .24; }
+    if ((m === 'deal' || m === 'truce') && S) { const n = t - S.t0; P.hp += .20 * exp(-((n - .30) ** 2) / .05) + .13 * exp(-((t - S.t1 - .35) ** 2) / .05); P.bp += .05 * exp(-((n - .30) ** 2) / .09); } const wide = u[1] * .20 * talking; P.sl += wide + .07 + .22 * warm - .34 * cold - .48 * war; P.sr += wide + .07 + .22 * warm - .34 * cold - .48 * war;
     P.hp += .035 * wob(t * .55, 1) + q.nod * .035; P.hy += .05 * wob(t * .42, 2) + talking * .03 * wob(t * 1.5, 8); P.hr += .025 * wob(t * .37, 3); P.by += .02 * wob(t * .3, 4); P.br += .010 * wob(t * .33, 6);
     const e = talking * wob(t * 1.9, 9); P.bl += .14 * e; P.br_ += .14 * e; const b = t - this.blinkT; P.blink = max(P.blink, b < .07 ? b / .07 : b < .11 ? 1 : b < .26 ? 1 - (b - .11) / .15 : 0); return P;
   }
@@ -1055,10 +1108,18 @@ class Play {
   // Leap ahead (a tap during the opening) without tearing the cloth.
   jump(t) { this.t = t; for (const n in this.r.bones) this.r.bones[n].fol = null; }
   frame() {
-    const st = this.st, t = this.t, c = st.cam, wide = st.asp > 1; st.u.uT.value = t; if (this.set) this.set(t, this.P, this.r);
-    const k = this.d.cam(t), D = st.D, y = wide ? -.95 : -1.18, dr = { x: .10 * sin(t * .21), y: .06 * sin(t * .27) }; if (this.portrait) { c.position.set(this.d.shot ? this.d.shot[0] : 0, -.15, 9.6); c.lookAt(0, -.42, 0); } else { c.position.set(k.x + dr.x, y + k.y + dr.y, D - (k.z || 0)); c.lookAt(k.lx || 0, y + (k.ly || 0), 0); if (k.r) c.rotateZ(k.r); }
+    const st = this.st, t = this.t, c = st.cam, wide = st.asp > 1; st.u.uT.value = t; if (this.set) this.set(t, this.P, this.r); if (this.pomp) this.pomp(t);
+    const k = { ...this.d.cam(t) }, D = st.D + (this.portrait ? 0 : this.mood === 'win' ? lerp(-3.2, wide ? 2.6 : 3.4, ss(.2, 5.2, t)) : this.mood === 'lose' ? lerp(1.4, -.6, ss(0, 9, t)) : 0), y = wide ? -.95 : -1.18, dr = { x: .10 * sin(t * .21), y: .06 * sin(t * .27) }; if (this.portrait) { c.position.set(this.d.shot ? this.d.shot[0] : 0, -.15, 9.6); c.lookAt(0, -.42, 0); } else { c.position.set(k.x + dr.x, y + k.y + dr.y, D - (k.z || 0)); c.lookAt(k.lx || 0, y + (k.ly || 0), 0); if (k.r) c.rotateZ(k.r); }
     if (wide && !this.portrait) c.setViewOffset(st.W, st.H, st.W * .17, 0, st.W, st.H); else if (c.view) c.clearViewOffset(); c.updateMatrixWorld(); st.render();
   }
+}
+// The winner's staging: slow rays of light, two great banners that fall open, and gold in the air.
+function triumph(st, id) {
+  const wide = st.asp > 1, ray = st.paint(-6.2, (c, X, Y) => { c.save(); c.translate(0, .5); for (let i = 0; i < 18; i++) { const a = i / 18 * 2 * PI, w = .075 + .035 * h1(i), g = c.createRadialGradient(0, 0, 1.2, 0, 0, 13); g.addColorStop(0, 'rgba(255,232,160,.62)'); g.addColorStop(.6, 'rgba(255,214,120,.26)'); g.addColorStop(1, 'rgba(255,214,120,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a - w) * 14, sin(a - w) * 14); c.lineTo(cos(a + w) * 14, sin(a + w) * 14); c.fill(); } glow(c, '#fff0b8cc', 0, 0, 5.2); c.restore(); }, { alpha: 1, brush: 0, res: .6 });
+  const ink = inkFor(id), cloth = st.tex(256, 768, (c, w, h) => { c.fillStyle = PEOPLE[id]; c.fillRect(0, 0, w, h); c.fillStyle = 'rgba(0,0,0,.16)'; for (let i = 0; i < 5; i++) c.fillRect(i * 56 + 14, 0, 16, h); c.fillStyle = '#e8b84a'; c.fillRect(0, 0, w, 26); c.fillRect(0, 0, 16, h); c.fillRect(w - 16, 0, 16, h); c.fillRect(0, h - 44, w, 44); c.fillStyle = ink; c.globalAlpha = .55; for (let i = 0; i < 8; i++) c.fillRect(20 + i * 28, h - 34, 14, 24); c.globalAlpha = 1; emblem(c, id, w / 2, h * .42, 176); });
+  const hang = [-1, 1].map((k, n) => { const K = new Part().grid(14, 40, (u, v) => [(u - .5) * 2.3, -v * 8.4, .16 * sin(u * 9 + v * 3 + n * 2) * (.3 + v)], { c: (u, v) => [u, 1 - v, 0] }), m = st.add(K, { tex: cloth }), P = new Part(); P.tube([[-1.4, 0, 0], [1.4, 0, 0]], .09, { c: '#c9973a', nv: 4 }); for (const e of [-1.45, 1.45]) P.ell(e, 0, 0, .17, .17, .17, { nu: 8, nv: 6, c: '#f0c860' }); const b = st.add(P), q = wide ? 1 : .60, x = k * (wide ? 4.6 : 1.92), z = wide ? -3.6 : -4.2, y = wide ? 4.9 : 3.3; m.position.set(x, y, z); b.position.set(x, y + .05, z); b.scale.set(q, q, q); m.sx = q; return m; });
+  const gold = dust(st, 150, { c: '#ffd860', a: .95, size: .10, v: [.12, -.75], seed: 9 }), pale = dust(st, 60, { c: '#fff6d8', a: .8, size: .07, v: [-.1, -.5], seed: 12 });
+  return t => { ray.rotation.z = t * .035; ray.material.uniforms.uFade.value = ss(.3, 2.6, t); hang.forEach((m, i) => { const q = clamp((t - .7 - i * .22) / 1.5), e = 1 - pow(1 - q, 3) + .05 * sin(q * PI * 2.4) * (1 - q); m.scale.set(m.sx, max(.02, e * m.sx), 1 + .4 * sin(t * 1.1 + i)); m.rotation.z = .012 * sin(t * .8 + i); }); gold(t); pale(t); };
 }
 // The settled camera distance depends on the shape of the screen.
 const distFor = a => a > 1 ? 14.5 : a > .62 ? 16.5 : 18;
@@ -1078,6 +1139,7 @@ const CSS = `.ld-root{position:fixed;inset:0;z-index:90;overflow:hidden;backgrou
 .ld-chip{flex:none;width:58px;height:58px;background:var(--ld-c);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(0,0,0,.28);clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 9px,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px),0 9px);display:grid;place-items:center}
 .ld-chip svg{width:40px;height:40px;fill:var(--ld-i)}
 .ld-name{font:900 clamp(31px,9.2vw,46px)/.92 var(--display,Grenze,Georgia,serif);letter-spacing:-.005em;text-shadow:0 2px 0 #07383c,0 3px 0 #07383c,2px 2px 0 #07383c,-2px 1px 0 #07383c,0 0 16px rgba(4,30,34,.75)}
+.ld-win{font-size:20px;font-weight:800;color:#ffe08a;text-shadow:0 1px 3px #04262a,0 0 9px #04262a,0 0 2px #04262a;margin-bottom:3px}
 .ld-long{font-size:clamp(25px,7.7vw,46px)}
 .ld-title{font-size:18px;font-weight:700;line-height:1.15;margin-top:5px;text-shadow:0 1px 3px #04262a,0 0 9px #04262a,0 0 2px #04262a}
 .ld-slab{background:linear-gradient(#f8fbf5,#e2e9e1 26px);box-shadow:inset 0 3px 0 #fff,inset 0 -5px 0 #c6d1c8;clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px);padding:15px 18px 14px}
@@ -1100,7 +1162,7 @@ const el = (c, p, h) => { const e = document.createElement('div'); e.className =
 let current = null;
 function meet(o = {}) {
   return new Promise(done => {
-    const id = String(o.people || ''), known = !!DATA[id], D = DATA[id] || { name: o.name || 'A new ruler', title: o.title || '', lines: { meet: 'We have watched your fires from across the water. Now we meet.' } }, mood = moodOf(o.stance), line = o.line || D.lines[D.lines[mood] ? mood : 'meet'], still = !!o.reduced;
+    const id = String(o.people || ''), known = !!DATA[id], D = DATA[id] || { name: o.name || 'A new ruler', title: o.title || '', lines: { meet: 'We have watched your fires from across the water. Now we meet.' } }, mood = moodOf(o.stance, o.moment), line = o.line || D.lines[D.lines[mood] ? mood : 'meet'], still = !!o.reduced;
     let stage = null, play = null, raf = 0, dead = false, gen = null, flat = null, shown = -1, doneLine = false, tune = null, born = performance.now(), last = 0, cardUp = false, tm = [], slow = 0, wantDone = false;
     const later = (f, ms) => { const q = setTimeout(() => { if (!dead) safe(f); }, ms); tm.push(q); };
     const safe = f => { try { return f(); } catch (e) { fail(e); } };
@@ -1130,7 +1192,7 @@ function meet(o = {}) {
     const me = current = { end: finish, at(t) { while (play.t < t - .001) play.step(min(1 / 30, t - play.t)); if (play.t > play.sc.t0 - .7) say.classList.add('ld-on'); speakTo(play.sc, play.t); play.frame(); return play.t; }, get up() { return cardUp; }, get play() { return play; }, born };
     try {
       style(); R = el('ld-root' + (still ? ' ld-still' : '')); R.style.setProperty('--ld-c', PEOPLE[id] || '#0d5558'); R.style.setProperty('--ld-i', inkFor(id)); R.tabIndex = -1; R.setAttribute('role', 'dialog'); R.setAttribute('aria-modal', 'true'); R.setAttribute('aria-label', `${D.name}, ${D.title}. ${line} Tap to continue.`);
-      el('ld-shade', R); card = el('ld-card', R, svg(id)); say = el('ld-say', R); const w = el('ld-who', say); el('ld-chip', w, svg(id)); const nm = el('', w); const nn = el('ld-name' + (D.name.length > 14 ? ' ld-long' : ''), nm); nn.textContent = D.name; el('ld-title', nm).textContent = D.title; const sl = el('ld-slab', say); lineEl = el('ld-line', sl, '<span></span><i></i>'); lineEl.lastChild.textContent = line; go = el('ld-go', sl, '<span>Continue</span><svg viewBox="0 0 24 24"><path d="M8 3L17 12L8 21L5 18L11 12L5 6Z"/></svg>');
+      el('ld-shade', R); card = el('ld-card', R, svg(id)); say = el('ld-say', R); const w = el('ld-who', say); el('ld-chip', w, svg(id)); const nm = el('', w); if (mood === 'win') el('ld-win', nm).textContent = 'Victory'; const nn = el('ld-name' + (D.name.length > 14 ? ' ld-long' : ''), nm); nn.textContent = D.name; el('ld-title', nm).textContent = D.title; const sl = el('ld-slab', say); lineEl = el('ld-line', sl, '<span></span><i></i>'); lineEl.lastChild.textContent = line; go = el('ld-go', sl, '<span>Continue</span><svg viewBox="0 0 24 24"><path d="M8 3L17 12L8 21L5 18L11 12L5 6Z"/></svg>');
       document.body.appendChild(R); R.addEventListener('click', tap); for (const n of ['pointerdown', 'pointermove', 'pointerup', 'touchstart', 'touchmove', 'wheel']) R.addEventListener(n, e => e.stopPropagation(), { passive: true }); addEventListener('keydown', onKey, true); addEventListener('resize', onSize); try { R.focus({ preventScroll: true }); } catch (e) { } R.offsetWidth; R.classList.add('ld-in');
       if (!WHO[id] || !T3 || o.flat) { later(() => { flatScene(); music(); }, 620); return; }
       later(() => { stage = new Stage(); stage.onlost = () => { if (!dead) fail('context lost'); }; canvas = stage.canvas; canvas.className = 'ld-gl'; canvas.setAttribute('aria-hidden', 'true'); R.insertBefore(canvas, R.firstChild); onSize(); play = new Play(stage, id, mood); gen = play.build(); raf = requestAnimationFrame(tick); }, 60);
@@ -1141,7 +1203,7 @@ function meet(o = {}) {
 
 /* ---------- music: one short phrase each ---------- */
 function motif(a, m, mood) {
-  const x = a.ctx, out = x.createGain(), t0 = x.currentTime + .05, beat = 60 / m.bpm, kill = [], low = mood === 'war' || mood === 'cold'; out.gain.value = .0001; out.gain.exponentialRampToValueAtTime(low ? .36 : .42, t0 + .1); out.connect(a.out || x.destination); const lp = x.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = low ? 1300 : 3200; lp.connect(out); const hz = n => 220 * pow(2, (n + (m.key || 0) + (low ? -5 : 0)) / 12);
+  const x = a.ctx, out = x.createGain(), t0 = x.currentTime + .05, beat = 60 / m.bpm, kill = [], low = mood === 'war' || mood === 'cold' || mood === 'demand' || mood === 'lose', win = mood === 'win'; if (win) m = { ...m, notes: [...m.notes, ...m.notes.map(([b, n, d]) => [b, n + 12, d]), ...m.notes.map(([b, n, d]) => [b + 6.5, n + 12, d]), ...m.notes.slice(-2).map(([b, n]) => [b + 6.5, n, 3])], drum: [0, 1, 2, 3, 4, 5, 6, 6.5, 7.5, 8.5, 9.5, 10.5, 11.5, 12.5] }; out.gain.value = .0001; out.gain.exponentialRampToValueAtTime(low ? .36 : .42, t0 + .1); out.connect(a.out || x.destination); const lp = x.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = low ? 1300 : 3200; lp.connect(out); const hz = n => 220 * pow(2, (n + (m.key || 0) + (low ? -5 : 0)) / 12);
   const osc = (type, f, t, at, d, v, det = 0) => { const o = x.createOscillator(), g = x.createGain(); o.type = type; o.frequency.value = f; o.detune.value = det; g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + at); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); g.connect(lp); o.start(t); o.stop(t + d + .05); kill.push(o); return o; };
   const V_ = { brass: (f, t, d, v) => { osc('sawtooth', f, t, .05, d + .3, v * .5, -5); osc('sawtooth', f, t, .06, d + .3, v * .4, 6); osc('triangle', f / 2, t, .04, d + .3, v * .7); }, pluck: (f, t, d, v) => { osc('triangle', f, t, .004, 1.3, v); osc('sawtooth', f * 2.003, t, .003, .35, v * .22); }, reed: (f, t, d, v) => { const o = osc('square', f, t, .06, d + .25, v * .32), l = x.createOscillator(), g = x.createGain(); l.frequency.value = 5.6; g.gain.value = f * .012; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + d + .3); kill.push(l); osc('triangle', f, t, .05, d + .25, v * .6); }, flute: (f, t, d, v) => { const o = osc('sine', f, t, .07, d + .3, v * 1.1), l = x.createOscillator(), g = x.createGain(); l.frequency.value = 5; g.gain.value = f * .009; l.connect(g); g.connect(o.frequency); l.start(t); l.stop(t + d + .3); kill.push(l); osc('triangle', f * 2, t, .05, d + .2, v * .14); }, bell: (f, t, d, v) => { [1, 2.02, 2.94, 4.1].forEach((k, i) => osc('sine', f * k, t, .003, 2.2 / (i + 1), v * [.8, .4, .24, .12][i])); }, bow: (f, t, d, v) => { osc('sawtooth', f, t, .12, d + .4, v * .42, 4); osc('sawtooth', f * 1.002, t, .14, d + .4, v * .32, -7); }, mallet: (f, t, d, v) => { osc('sine', f, t, .003, .9, v * 1.1); osc('sine', f * 3.9, t, .002, .16, v * .35); osc('square', f, t, .002, .10, v * .12); } };
   for (const [b, n, d] of m.notes) V_[m.wave](hz(n), t0 + b * beat, (d || .8) * beat, .30); for (const n of m.drone || []) osc('triangle', hz(n), t0, .5, beat * 6.5, .15); if (m.drone2) V_[m.wave2 || 'bell'](hz(m.drone2), t0 + 4 * beat, 1, .2);
@@ -1157,7 +1219,7 @@ function drawShot(cv, id, mood) {
   c.fillStyle = PEOPLE[id] || '#0d5558'; c.fillRect(0, 0, w, h); c.fillStyle = inkFor(id); emblem(c, id, w / 2, h / 2, q * .6); return false;
 }
 function portrait(cv, id, mood) {
-  mood = mood === 'calm' ? mood : moodOf(mood); mood = mood === 'war' || mood === 'cold' ? 'cold' : mood === 'warm' || mood === 'deal' ? 'warm' : 'calm';
+  mood = mood === 'calm' ? mood : moodOf(mood); mood = mood === 'war' || mood === 'cold' || mood === 'demand' ? 'cold' : mood === 'warm' || mood === 'deal' || mood === 'win' || mood === 'truce' ? 'warm' : 'calm';
   try { cv._ld = id + mood; if (drawShot(cv, id, mood) || !WHO[id] || !T3) return; waiting.push([cv, id, mood]); if (!busy) { busy = 1; setTimeout(shoot, 30); } } catch (e) { }
 }
 function shoot() {
@@ -1173,6 +1235,8 @@ function shoot() {
 }
 
 /* ---------- getting ready early: shaders first, then skulls, in idle slices ---------- */
+// Small faces for offers, demands and the rivals list, made before they are first asked for.
+const asked = new Set(), sketch = id => { for (const m of ['calm', 'cold', 'warm']) { const c = document.createElement('canvas'); c.width = c.height = 144; portrait(c, id, m); } };
 const ahead = []; let warming = 0, warmed = 0;
 function* warmUp() {
   const st = new Stage(); try { st.D = 9; st.size(8, 8, 1); const K = () => new Part().ell(0, 0, 0, 1, 1, 1, { nu: 6, nv: 4 }), tile = () => st.tex(8, 8, (c, w, h) => { c.fillStyle = '#888'; c.fillRect(0, 0, w, h); });
@@ -1180,11 +1244,11 @@ function* warmUp() {
 }
 function preload(id) {
   try {
-    if (!WHO[id] || !T3) return; if (!warmed) { warmed = 1; ahead.push(warmUp()); } if (!HEADS[id]) ahead.push((function* () { if (!HEADS[id]) { const h = yield* headBase({ ...FACE0, ...WHO[id].face }); HEADS[id] = HEADS[id] || h; } })());
+    if (!WHO[id] || !T3) return; if (!warmed) { warmed = 1; ahead.push(warmUp()); } if (!HEADS[id]) ahead.push((function* () { if (!HEADS[id]) { const h = yield* headBase({ ...FACE0, ...WHO[id].face }); HEADS[id] = HEADS[id] || h; } })()); if (!asked.has(id)) { asked.add(id); ahead.push((function* () { sketch(id); })()); }
     if (warming || !ahead.length) return; warming = 1; const later = f => root.requestIdleCallback ? requestIdleCallback(f, { timeout: 600 }) : setTimeout(f, 30);
     const go = () => { if (current || fading) return setTimeout(go, 400); const t0 = performance.now(); let q; try { do q = ahead[0].next(); while (!q.done && q.value !== 1 && performance.now() - t0 < 5); } catch (e) { q = { done: true }; } if (q.done) ahead.shift(); if (ahead.length) later(go); else warming = 0; }; later(go);
   } catch (e) { }
 }
 
-root.Leaders = { DATA, meet, portrait, preload, get _now() { return current; }, _shots: SHOTS, _busy: () => busy || warming, _keys: () => ENG && [...ENG.keep.keys()].map(k => k.length + k.slice(-90)) };
+root.Leaders = { DATA, meet, portrait, preload, moments: ['meet', 'warm', 'cold', 'war', 'deal', 'truce', 'demand', 'win', 'lose'], get _now() { return current; }, _shots: SHOTS, _busy: () => busy || warming, _keys: () => ENG && [...ENG.keep.keys()].map(k => k.length + k.slice(-90)) };
 })(typeof window !== 'undefined' ? window : globalThis);
