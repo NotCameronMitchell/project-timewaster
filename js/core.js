@@ -107,11 +107,11 @@ const DATA = {
       mind: { war: 0.8, land: 1.0, trade: 0.4, lore: 0.6, gate: 0.3 }, order: ['bows', 'carpentry', 'planting', 'riding', 'stonecutting', 'siege', 'harbours'],
       cities: ['Rome', 'Carthage', 'Alexandria', 'Antioch', 'Ephesus', 'Londinium', 'Lugdunum', 'Ostia', 'Mediolanum', 'Corinth', 'Tarraco', 'Capua', 'Pompeii', 'Ravenna'] },
     { id: 'jade', name: 'Khmer Empire', colour: '#2f9468', emblem: 'lotus', blurb: 'Builders of great waterworks who study hard and defend well.',
-      ability: { name: 'Great Reservoirs', text: 'A stranded city that responds loses no citizen, gains +2 food for good, and pays 15 gold for a canal instead of 30.' }, clash: 'aztec',
+      ability: { name: 'Great Reservoirs', text: 'A stranded city that responds loses no citizen, gains +1 food for good, and pays 15 gold for a canal instead of 30.' }, clash: 'aztec',
       mind: { war: 0.2, land: 1.1, trade: 0.8, lore: 1.2, gate: 1.0 }, order: ['schooling', 'planting', 'stonecutting', 'survey', 'carpentry', 'stars', 'roads', 'gate'],
       cities: ['Angkor', 'Hariharalaya', 'Mahendraparvata', 'Koh Ker', 'Phimai', 'Lavo', 'Banteay Chhmar', 'Beng Mealea', 'Isanapura', 'Shrestapura', 'Sukhothai', 'Muang Sing'] },
     { id: 'gold', name: 'Mali Empire', colour: '#efb12c', emblem: 'sundisc', blurb: 'Rich in gold and learning, with many cities and many trade partners.',
-      ability: { name: 'Gold and Learning', text: 'Each trade deal pays you 4 more gold a turn, and each Market also gives +3 knowledge.' }, clash: 'inca',
+      ability: { name: 'Gold and Learning', text: 'Each trade deal pays you 4 more gold a turn, and each Market also gives +5 knowledge.' }, clash: 'inca',
       mind: { war: 0.35, land: 1.4, trade: 1.4, lore: 0.8, gate: 0.4 }, order: ['harbours', 'planting', 'trade', 'carpentry', 'saltmaking', 'schooling', 'stonecutting', 'domes', 'survey'],
       cities: ['Niani', 'Timbuktu', 'Gao', 'Walata', 'Kangaba', 'Koumbi Saleh', 'Taghaza', 'Dakajalan', 'Kirina', 'Kabara', 'Dia', 'Takedda'] },
     { id: 'azure', name: 'Chola Empire', colour: '#3f6fd1', emblem: 'ship', blurb: 'A naval power that rules the coasts and strikes when the sea falls.',
@@ -119,7 +119,7 @@ const DATA = {
       mind: { war: 0.6, land: 1.1, trade: 0.7, lore: 0.8, gate: 0.4 }, order: ['harbours', 'carpentry', 'bows', 'warships', 'riding', 'planting', 'drainage', 'stonecutting'],
       cities: ['Thanjavur', 'Gangaikonda Cholapuram', 'Kanchipuram', 'Nagapattinam', 'Uraiyur', 'Madurai', 'Kaveripattinam', 'Polonnaruwa', 'Kumbakonam', 'Chidambaram', 'Tiruchirappalli', 'Tiruvarur', 'Mamallapuram', 'Pazhaiyarai'] },
     { id: 'persia', name: 'Persian Empire', colour: '#7d4bb0', emblem: 'star', blurb: 'A patient builder that gathers many kinds of land under one rule.',
-      ability: { name: 'Royal Treasury', text: 'You earn 1 gold a turn for every different kind of land you own.' },
+      ability: { name: 'Royal Treasury', text: 'You earn 2 gold a turn for every different kind of land you own.' },
       mind: { war: 0.4, land: 1.2, trade: 1.0, lore: 0.9, gate: 0.6 }, order: ['planting', 'harbours', 'survey', 'stonecutting', 'schooling', 'trade', 'carpentry', 'domes'],
       cities: ['Persepolis', 'Susa', 'Pasargadae', 'Ecbatana', 'Babylon', 'Sardis', 'Bactra', 'Maracanda', 'Arbela', 'Tyre', 'Sidon', 'Dascylium'] },
     { id: 'mongol', name: 'Mongol Empire', colour: '#58b9dc', emblem: 'bow', blurb: 'Lives off open country and wins its wars at speed.',
@@ -154,13 +154,13 @@ const DATA = {
   // first: cities a rival may plan for at the start; each: turns before it may plan one more; warFrom: no unprovoked attack on you before this turn
   levels: {
     calm: { yield: 0.68, lore: 0.6, army: 0.45, war: 0.35, stake: 0.3, find: 0.4, salt: 0, first: 1, each: 10, warFrom: 25 },
-    fair: { yield: 0.92, lore: 0.86, army: 0.9, war: 0.9, stake: 1.1, find: 0.6, salt: 0, first: 2, each: 10, warFrom: 18 },
-    rough: { yield: 1.1, lore: 1, army: 1.1, war: 1.3, stake: 1.5, find: 0.8, salt: 20, first: 2, each: 9, warFrom: 0 }
+    fair: { yield: 0.95, lore: 0.89, army: 0.9, war: 0.9, stake: 0.8, find: 0.6, salt: 0, first: 2, each: 10, warFrom: 18 },
+    rough: { yield: 1.03, lore: 0.96, army: 1.05, war: 1.2, stake: 1.5, find: 0.8, salt: 20, first: 2, each: 9, warFrom: 0 }
   },
   answers: by([
-    { id: 'follow', name: 'Move to the coast', blurb: 'Move up to 3 tiles to the new shore, where the mud dries at once. Costs 1 citizen and one building.' },
+    { id: 'follow', name: 'Move to the coast', blurb: 'Move up to 3 tiles to the new shore, where the mud dries at once. The city keeps its buildings. Costs 1 citizen.' },
     { id: 'dig', name: 'Turn inland', blurb: '+2 industry for the rest of the game. Costs 1 citizen, and any Harbour closes for good.' },
-    { id: 'channel', name: 'Cut a canal', blurb: 'Pay 30 gold. The Harbour stays open and the city earns +3 food and +4 gold.', cost: 30 }
+    { id: 'channel', name: 'Cut a canal', blurb: 'Pay 30 gold. The Harbour stays open and the city earns +4 food, +4 industry and +3 gold.', cost: 30 }
   ]),
   starts: by([
     { id: 'fishing', name: 'Fishing camp', blurb: '8 food now, and +1 food for as long as the city touches the sea.' },
@@ -262,9 +262,9 @@ const DATA = {
     { id: 'demand', name: 'Demand', blurb: 'Agree and they will think better of you. Refuse and they will remember it.', rivalOnly: true },
     { id: 'war', name: 'Declare war', blurb: 'Cancels every deal between you and lets both sides attack.' }
   ]),
-  abilities: { roadMove: 1, armyCost: 0.88, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 1, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 2, studyOff: 0.03, studyMax: 0.3, metGold: 1, floodTurns: 1, siltFood: 1, siltGold: 1, waterFood: 2, canalCost: 15, dealGold: 4, marketLore: 3 },
-  tune: { shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, wonGold: 10, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
-    power: { pop: 3, land: 1, newLand: 5, tier: 3, great: 20, gate: 10, home: 20 } }
+  abilities: { roadMove: 1, armyCost: 0.88, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 2, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 2, studyOff: 0.03, studyMax: 0.3, metGold: 1, floodTurns: 1, siltFood: 1, siltGold: 1, waterFood: 1, canalCost: 15, dealGold: 4, marketLore: 5 },
+  tune: { shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, wonGold: 14, wonLore: 7, canalFood: 4, canalWork: 4, canalGold: 3, stakeCrowd: 3, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
+    power: { pop: 3, land: 1, newLand: 5, held: 6, tier: 3, great: 20, gate: 10, home: 20 } }
 };
 const A = DATA.abilities, T = DATA.tune, W0 = 30, H0 = 22, GOODS = ['food', 'work', 'salt', 'lore'], LEANS = ['balanced', 'food', 'work', 'salt', 'lore'];
 const has = (o, k) => typeof k === 'string' && Object.prototype.hasOwnProperty.call(o, k);
@@ -476,7 +476,7 @@ function townYield(s, t, lv, soon) {
   if (touches(s, t.i, lv) || t.answer === 'channel') { base[0]++; base[2] += 2 + (is(s, t.owner, 'azure') ? A.coastGold : 0); }   // a city on the sea fishes and trades
   if (t.answer && is(s, t.owner, 'jade')) base[0] += A.waterFood;
   if (t.answer === 'dig') base[1] += 2;
-  if (t.answer === 'channel' && t.has.includes('harbour')) { base[0] += 3; base[2] += 4; }
+  if (t.answer === 'channel' && t.has.includes('harbour')) { base[0] += T.canalFood; base[1] += T.canalWork; base[2] += T.canalGold; }
   const need = t.pop * T.eat + (t.pop < 3 ? 2 : 1); let out, worked;
   for (let pass = 0; pass < 4; pass++) {
     const sc = cand.map(c => ({ c, v: c.y[0] * w[0] + c.y[1] * w[1] + c.y[2] * w[2] + c.y[3] * w[3] - c.i * 1e-6 })).sort((a, b) => b.v - a.v);
@@ -506,7 +506,7 @@ function income(s, p) {
 function standing(s) {
   const P = T.power, land = s.players.map(() => 0); for (const t of s.tiles) if (t.owner >= 0 && t.elev >= s.sea) land[t.owner] += t.elev < 0 ? P.newLand : P.land;
   return s.players.map(pl => {
-    const parts = { people: 0, land: land[pl.id], crafts: 0, works: 0, homes: 0 };
+    const parts = { people: 0, land: land[pl.id] + pl.tally.won * P.held, crafts: 0, works: 0, homes: 0 };
     for (const t of townsOf(s, pl.id)) { parts.people += t.pop * P.pop; if (t.cap >= 0) parts.homes += P.home; for (const b of t.has) { const w = DATA.works[b]; if (w) parts.works += w.great ? P.great : P.gate; } }
     if (pl.alive) for (const c of pl.craft.done) parts.crafts += DATA.crafts[c].tier * P.tier;
     return { p: pl.id, total: parts.people + parts.land + parts.crafts + parts.works + parts.homes, parts };
@@ -610,7 +610,7 @@ function shoreline(s, p) {
 }
 /** Who leads: the strongest claim. A tie leaves the tile to nobody. */
 const leads = v => { let b = -1, top = 0; v.forEach((n, q) => { if (n > top) { top = n; b = q; } else if (n === top) b = -1; }); return b; };
-const stakeCost = (s, p, i) => { const all = (s.stakes[i] || []).reduce((a, n) => a + n, 0), c = T.stakeBase - s.sea * 2 + all * T.stakeStep; return perk(s, p, 'stake') ? Math.ceil(c / 2) : c; };
+const stakeCost = (s, p, i) => { const all = (s.stakes[i] || []).reduce((a, n) => a + n, 0), mine = Object.values(s.stakes).reduce((a, v) => a + v[p], 0), c = T.stakeBase - s.sea * 2 + all * T.stakeStep + Math.floor(mine / T.stakeCrowd); return perk(s, p, 'stake') ? Math.ceil(c / 2) : c; };
 function stakeBar(s, p, i, map) { // why this tile cannot be staked, or ''
   if (!idx(i) || !s.players[p].seen[i]) return 'Choose a shoreline tile you have explored.'; if (!nextEbb(s)) return 'The sea will not fall again.'; if (s.turn < T.shoreFrom) return `Staking opens on turn ${T.shoreFrom}.`;
   const q = s.tiles[i]; if (!shoreTile(s, i)) return 'That tile will not dry at the next Sea Fall.'; if (q.owner >= 0) return q.owner === p ? 'This is already inside your borders.' : `This is inside the ${s.players[q.owner].name}'s borders.`;
@@ -622,9 +622,9 @@ function stakeBar(s, p, i, map) { // why this tile cannot be staked, or ''
 /** Put a marker down. Taking the lead from another empire offends it, and it will want the tile back. */
 function plant(s, p, i, ev) {
   const was = shoreline(s)[i], from = was ? leads(was) : -1; (s.stakes[i] || (s.stakes[i] = [0, 0, 0, 0]))[p]++; const by = leads(shoreline(s)[i] || [0, 0, 0, 0]);
-  if (from >= 0 && from !== p && by !== from) { const B = s.players[from]; B.shore[p] = Math.max(-30, B.shore[p] - 4); B.pushed[p]++; if (!B.vexed.includes(i)) B.vexed.push(i); if (B.vexed.length > 4) B.vexed.shift(); }
+  if (from >= 0 && from !== p && by !== from) { const B = s.players[from]; B.shore[p] = Math.max(-16, B.shore[p] - 2); B.pushed[p]++; if (!B.vexed.includes(i)) B.vexed.push(i); if (B.vexed.length > 4) B.vexed.shift(); }
   const me = p === s.you, hit = from === s.you && by !== from;
-  ev.push({ type: 'staked', i, p, by, from, lost: hit, seen: me || hit, text: me ? (by === p ? 'You now lead the claim on this tile.' : 'You staked this tile. Another empire still has as strong a claim.') : `The ${s.players[p].name} staked shoreline you were set to gain.` });
+  ev.push({ type: 'staked', i, p, by, from, lost: hit, seen: me || hit, text: me ? (by === p ? 'You lead this claim. Hold it until the sea falls and the land is ready at once and worth more gold, knowledge and Power.' : 'You staked this tile. Another empire still has as strong a claim.') : `The ${s.players[p].name} staked shoreline you were set to gain.` });
 }
 /** Up to n nearby shoreline tiles worth a free stake, best first. */
 function freeStakes(s, p, c, n) {
@@ -962,7 +962,6 @@ function doAnswer(s, t, choice, to, ev) {
   if (choice === 'follow') {
     const old = t.i;                                                        // the old land stays with the city
     s.tiles[old].town = null; t.i = to; s.tiles[to].town = t.id; s.tiles[to].fort = null; t.pop = Math.max(1, t.pop - lost); t.need = growNeed(t.pop); t.food = Math.min(t.food, t.need - 1);
-    const lose = t.has.filter(b => DATA.buildings[b] && b !== 'harbour').sort((a, b) => DATA.buildings[a].cost - DATA.buildings[b].cost); if (lose.length) t.has.splice(t.has.indexOf(lose[0]), 1);
     t.hp = Math.min(t.hp, maxHp(t)); claim(s, t); for (const j of near(to, 2)) { const q = s.tiles[j]; if (q.ground === 'mud') q.ground = q.bed; } s.tiles[to].by = t.id; for (const o of townsOf(s, t.owner)) claim(s, o);
     ev.push({ type: 'moved', town: t.id, name: t.name, from: old, i: to, seen: t.owner === s.you || vis(s, to) });
   }
@@ -994,7 +993,7 @@ function reasons(s, a, b) {
   let c = 0; for (const t of s.towns) if (t.owner === a) for (const q of s.towns) if (q.owner === b && dist(t.i, q.i) <= 5) c++;
   add(-Math.min(24, c * 6), 'Your cities crowd theirs');
   const g = s.towns.find(t => t.owner === b && t.has.includes('gate1')); if (g) add(g.has.includes('gate2') ? -45 : -25, 'You are building the Sea Gate');
-  if (s.lead === b) add(-12, 'You have the most Power');
+  if (s.lead === b) add(-4, 'You have the most Power');
   add(A.shore[b], A.shore[b] > 0 ? 'You left their shoreline alone' : 'You staked shoreline they were claiming');
   if (deal(s, a, b, 'shore')) add(8, 'Your shore pact holds');
   let dry = 0; for (const t of s.towns) if (t.owner === a && !touches(s, t.i, s.sea) && near(t.i, 2).some(i => s.tiles[i].owner === b && s.tiles[i].elev < 0)) dry++;
@@ -1296,13 +1295,13 @@ function ebb(s, ev) {
   const got = s.players.map(() => 0), won = got.slice(), lost = got.slice(); s.sea++; const line = shoreline(s); s.sea--;
   for (const i of tiles) { // new land goes to the strongest claim
     const q = s.tiles[i], k = s.stakes[i]; if (q.owner < 0 && line[i]) { const p = leads(line[i]); if (p >= 0) { q.owner = p; const t = foot(s, p, i); q.by = t && dist(t.i, i) <= T.bareClaim ? t.id : null; } }
-    if (q.owner >= 0) got[q.owner]++; if (k) k.forEach((n, p) => { if (n) { if (q.owner === p) won[p]++; else lost[p]++; } });
+    if (q.owner >= 0) got[q.owner]++; if (k) k.forEach((n, p) => { if (n) { if (q.owner === p) { won[p]++; q.ground = q.bed; } else lost[p]++; } });
   }
   s.stakes = {}; for (const pl of s.players) { pl.tally.won += won[pl.id]; pl.vexed = []; for (const o of pl.met) { if (!pl.pushed[o]) pl.shore[o] = Math.min(18, pl.shore[o] + 6); pl.pushed[o] = 0; } }
   ev.push({ type: 'bare', tiles, sea: s.sea, ebb: -s.sea, seen: true });
   for (const pl of s.players) if (got[pl.id]) { // being there when the sea falls pays at once
-    const salt = got[pl.id] * T.bareGold + won[pl.id] * T.wonGold, lore = got[pl.id] * T.bareLore; pl.salt += salt; pl.craft.stock += lore;
-    ev.push({ type: 'claim', p: pl.id, tiles: got[pl.id], won: won[pl.id], lost: lost[pl.id], salt, lore, text: `Your cities claimed ${got[pl.id]} tiles of new land: +${salt} gold and +${lore} knowledge${won[pl.id] ? `, including ${won[pl.id] * T.wonGold} gold for ${won[pl.id]} staked tile${won[pl.id] > 1 ? 's' : ''}` : ''}.${lost[pl.id] ? ` You lost ${lost[pl.id]} staked tile${lost[pl.id] > 1 ? 's' : ''}.` : ''}`, seen: pl.id === s.you });
+    const salt = got[pl.id] * T.bareGold + won[pl.id] * T.wonGold, lore = got[pl.id] * T.bareLore + won[pl.id] * T.wonLore; pl.salt += salt; pl.craft.stock += lore;
+    ev.push({ type: 'claim', p: pl.id, tiles: got[pl.id], won: won[pl.id], lost: lost[pl.id], salt, lore, text: `Your cities claimed ${got[pl.id]} tiles of new land: +${salt} gold and +${lore} knowledge${won[pl.id] ? `, much of it for ${won[pl.id]} staked tile${won[pl.id] > 1 ? 's, which are' : ', which is'} ready to work at once` : ''}.${lost[pl.id] ? ` You lost ${lost[pl.id]} staked tile${lost[pl.id] > 1 ? 's' : ''}.` : ''}`, seen: pl.id === s.you });
   } const ships = [];
   for (const u of s.units) { const d = info(s, u); if (d.sea && !d.land && s.tiles[u.i].elev >= s.sea && !u.beached && d.trait !== 'canoe') { u.beached = true; u.order = null; u.asleep = false; if (u.owner === s.you) ships.push(u.id); } }
   if (ships.length) ev.push({ type: 'beached', units: ships, seen: true });
@@ -1384,7 +1383,7 @@ function aiTalk(s, p, mind, lvl, ev) {
     if (!s.players[q].alive) continue; const st = pl.stance[q], n = might(s, q), bar = k => offerBar(s, p, q, k), offer = k => go(s, p, { type: 'offer', to: q, kind: k }, ev);
     if (atWar(s, p, q)) { if (pl.plan < 0 || gateOf(s, q)) pl.plan = q; if (!(gateOf(s, q) && m > n * 0.5) && (m < n * 0.6 || s.turn - pl.warAt[q] > 14) && rnd(s) < 0.3) offer('truce'); continue; }
     const gate = gateOf(s, q), close = !!gate || s.towns.some(t => t.owner === q && pl.seen[t.i] && townsOf(s, p).some(k => dist(k.i, t.i) <= 13));
-    const itch = -st * 0.6 + mind.war * 45 * lvl.war + (gate ? (gate.has.includes('gate2') ? 45 : 20) : 0) + clamp((m / (n + 6) - 1) * 25, -40, 35) + (s.lead === q ? 8 : 0);
+    const itch = -st * 0.6 + mind.war * 45 * lvl.war + (gate ? (gate.has.includes('gate2') ? 45 : 20) : 0) + clamp((m / (n + 6) - 1) * 25, -40, 35) + (s.lead === q ? 2 : 0);
     const provoked = pl.mood[q] <= -25;
     if (!bar('war') && s.turn > 16 && (q !== s.you || s.turn >= lvl.warFrom || provoked) && close && pl.war.length < (gate ? 2 : 1) && m > (gate ? 10 : 14) && itch > (gate ? 20 : 36) && rnd(s) < (gate ? 0.5 : 0.3 * lvl.war)) { startWar(s, p, q, ev); pl.plan = q; continue; }
     if (!bar('trade') && st + mind.trade * 18 > 4 && rnd(s) < 0.12 + mind.trade * 0.12) offer('trade'); else if (!bar('shore') && st > 0 && s.turn >= T.shoreFrom && mind.war < 0.7 && rnd(s) < 0.06) offer('shore'); else if (!bar('open') && st > 22 && rnd(s) < 0.05) offer('open');

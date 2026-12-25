@@ -82,7 +82,9 @@ function decide(s, st) { // city starts, discoveries, ambitions and the shorelin
   for (const t of mineT(s)) if (t.start === null) { const o = C.starts(s, t.id).filter(q => q.ok).map(q => q.id), want = st.ebb && !st.noStake && s.turn > 3 ? ['shore', 'fishing', 'quarry'] : ['fishing', 'quarry', 'fields']; act(s, { type: 'start', town: t.id, choice: want.find(k => o.includes(k)) || o[0] }); }
   if (s.event) { const d = D.events[s.event.id].choices; let b = null, bv = -99; for (const c of s.event.choices) if (c.ok) { const e = d[c.id].do; let v = 0; for (const k in e) v += k === 'boon' ? e.boon[1] * e.boon[2] * 0.7 : k === 'unit' ? 14 : e[k] * LIKES[k]; if (v > bv) { bv = v; b = c; } } act(s, { type: 'choose', choice: b.id }); }
   const am = s.ambition.offers; if (am) { const rank = ['settle', 'explore', 'salvage', 'build', 'learn', 'seabed', 'trade', 'people', 'grow', 'spread', 'army', 'shoreline', 'stakes', 'battle', 'wealth', 'wonder']; act(s, { type: 'ambition', id: am.slice().sort((a, b) => rank.indexOf(a.id) - rank.indexOf(b.id))[0].id }); }
-  if ((st.ebb || st.stakes) && !st.noStake) for (let k = 0; k < 2 && C.nextEbb(s) <= 6; k++) { const c = C.claims(s).filter(q => q.ok && q.by !== 0 && q.mine > 0 && q.mine + 3 > q.strength && s.players[0].salt - q.stakeCost > 15).sort((a, b) => b.mine - a.mine || a.stakeCost - b.stakeCost)[0]; if (!c) break; act(s, { type: 'stake', to: c.i }); }
+  if ((st.ebb || st.stakes) && !st.noStake) for (let k = 0; k < 4 && C.nextEbb(s) && C.nextEbb(s) <= 5; k++) { // winning a stake pays back its price, so stake what can be held
+    const c = C.claims(s).filter(q => q.ok && q.mine > 0 && q.mine + 3 > q.strength && !(q.staked && q.staked[0]) && q.stakeCost <= 15 && s.players[0].salt - q.stakeCost > 6).sort((a, b) => (a.by === 0) - (b.by === 0) || a.stakeCost - b.stakeCost || b.mine - a.mine)[0]; if (!c) break; act(s, { type: 'stake', to: c.i });
+  }
 }
 function playTurn(s, st) {
   if (st.lazy) { // founds one city, then takes the first thing offered and never moves a unit
