@@ -124,7 +124,7 @@
     }, 500);
   }
 
-  root.Sound = {
+  root.Sound = { out: () => ctx && !muted ? { ctx, out: master } : null,
     start,
     play(name) { if (!ctx || muted || !KIT[name] || ctx.state !== 'running') return; try { KIT[name](ctx.currentTime + 0.01); } catch (e) { /* sound must never stop play */ } },
     setSea(v) { sea = v; },

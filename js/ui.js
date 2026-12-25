@@ -39,19 +39,23 @@
     gift: 'M3 8H21V12H3ZM4 13H11V22H4ZM13 13H20V22H13ZM12 8L7 6L6 3L9 2L12 5L15 2L18 3L17 6Z',
     truce: 'M4 1H7V3L20 5L16 9L20 14L7 13V23H4Z',
     borders: 'M2 8L4 5L6 8V22H2ZM18 8L20 5L22 8V22H18ZM7 11H10V14H7ZM14 11H17V14H14ZM7 17H10V20H7ZM14 17H17V20H14ZM11 10L13 8V21L11 22Z',
+    home: 'M12 2L23 12H19V22H14V15H10V22H5V12H1Z',
+    prev: 'M16 3L19 6L13 12L19 18L16 21L7 12Z',
+    arrow: 'M4 3L21 12L4 21L8 12Z',
+    goal: 'M4 1H7V3H20L16 8L20 13H7V23H4Z',
     find: 'M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9Z',
     crimson: 'M14.5 20.4L14.3 17.2L17.7 16.1L17.7 19.7ZM14.5 20.4L17.1 19L18.7 21.7L15.8 23ZM18.4 17.8L16.4 15.2L18.7 12.4L20.6 15.5ZM18.4 17.8L19.7 15.2L22.6 16.6L20.8 19.3ZM20.2 13.5L17.1 12.4L17.5 8.8L20.8 10.3ZM20.2 13.5L19.9 10.6L23.1 10.2L23 13.4ZM19.3 8.9L16.2 9.6L14.5 6.4L18.1 5.9ZM19.3 8.9L17.5 6.6L20 4.5L21.7 7.2ZM16.1 5.5L13.9 7.8L10.7 6L13.5 3.6ZM16.1 5.5L13.4 4.6L14.3 1.5L17.2 2.8ZM9.5 20.4L6.3 19.7L6.3 16.1L9.7 17.2ZM9.5 20.4L8.2 23L5.3 21.7L6.9 19ZM5.6 17.8L3.4 15.5L5.3 12.4L7.6 15.2ZM5.6 17.8L3.2 19.3L1.4 16.6L4.3 15.2ZM3.8 13.5L3.2 10.3L6.5 8.8L6.9 12.4ZM3.8 13.5L1 13.4L0.9 10.2L4.1 10.6ZM4.7 8.9L5.9 5.9L9.5 6.4L7.8 9.6ZM4.7 8.9L2.3 7.2L4 4.5L6.5 6.6ZM7.9 5.5L10.5 3.6L13.3 6L10.1 7.8ZM7.9 5.5L6.8 2.8L9.7 1.5L10.6 4.6ZM8.5 20.5L12 19L15.5 20.5V23L12 21.5L8.5 23Z',
     jade: 'M12 2L15.5 8L14 16H10L8.5 8ZM6.5 5L8 9L9 16L5.5 14L4 9ZM17.5 5L20 9L18.5 14L15 16L16 9ZM1 9.5L4 12L7.5 17H4.5L1.5 14ZM23 9.5L22.5 14L19.5 17H16.5L20 12ZM5 18.5H19L16 22H8Z',
     gold: 'M12 5.5L16.6 7.4L18.5 12L16.6 16.6L12 18.5L7.4 16.6L5.5 12L7.4 7.4ZM10.6 1H13.4L13 4H11ZM10.6 23H13.4L13 20H11ZM1 10.6V13.4L4 13V11ZM23 10.6V13.4L20 13V11ZM3.2 5.2L5.2 3.2L7 5.6L5.6 7ZM20.8 5.2L18.8 3.2L17 5.6L18.4 7ZM3.2 18.8L5.2 20.8L7 18.4L5.6 17ZM20.8 18.8L18.8 20.8L17 18.4L18.4 17Z',
     azure: 'M11 1H13V3H21L19 8L21 14H13V16H23L19.5 22H5L1 15H11V14H4L6.5 8L4 3H11Z',
     persia: 'M12 1L14.9 5L19.8 4.2L19 9.1L23 12L19 14.9L19.8 19.8L14.9 19L12 23L9.1 19L4.2 19.8L5 14.9L1 12L5 9.1L4.2 4.2L9.1 5ZM12 7.5L16.5 12L12 16.5L7.5 12Z',
-    mongol: 'M6 1H9L10 4C20 7 20 17 10 20L9 23H6L7 18C15 16 15 8 7 6ZM4 5H5.6V19H4ZM7 11H13V13H7ZM19 8L23.5 12L19 16Z',
-    inca: 'M2 21V16H6V11H10V5H14V11H18V16H22V21ZM10 14H14V18H10Z',
+    mongol: '<g transform="scale(.375)" fill="currentColor" stroke="none"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="6" d="M20 4Q24 12 34 14Q50 20 46 32Q50 44 34 50Q24 52 20 60"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M20 5V59"/><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M8 32H52"/><path d="M62 32L50 25V39ZM4 25H12L17 32L12 39H4L9 32Z"/></g>',
+    inca: '<g transform="scale(.375)" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M24 6H40V15H49V24H58V40H49V49H40V58H24V49H15V40H6V24H15V15H24ZM24 24V40H40V24Z"/></g>',
     aztec: 'M4 15L8 12H16L20 15V17H4ZM1 19H23V21.5H1ZM11 1L13 4V11H11ZM6 4L8.5 6V11H7ZM18 4L15.5 6V11H17Z',
     ottoman: 'M12 1L14.5 6L19 3L18.5 10L14 15H13V23H11V15H10L5.5 10L5 3L9.5 6ZM10 22L4 19L3 13L8 16ZM14 22L20 19L21 13L16 16Z',
-    han: 'M12 1L20.5 9.5L12 18L3.5 9.5ZM12 4.6L7.1 9.5L12 14.4L16.9 9.5ZM12 6.6L14.9 9.5L12 12.4L9.1 9.5ZM11 18.5H13V23H11ZM7.5 17L9.5 18L7.5 23H5.5ZM16.5 17L14.5 18L16.5 23H18.5Z',
+    han: '<g transform="scale(.375)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(32 27) rotate(45)" stroke-width="4.5"><path d="M-17 -12H17V-2H-17ZM-17 2H17V12H-17ZM-12 -17H-2V17H-12ZM2 -17H12V17H2Z"/></g><path stroke-width="3.5" d="M32 48V63M29 53L26 63M35 53L38 63"/></g>',
     aksum: 'M8.5 20V5L10 1.5H14L15.5 5V20ZM11 5H13V7.5H11ZM11 9.5H13V12H11ZM11 14H13V18H11ZM4 21H20V23H4Z',
-    egypt: 'M12 11L1.5 6.5L4.5 2.5L8 4.5L12 1L16 4.5L19.5 2.5L22.5 6.5ZM11 12H13V23H11ZM10 22L4 14L7 13L10 17ZM14 22L20 14L17 13L14 17Z',
+    egypt: '<g transform="scale(.375)" fill="currentColor" stroke="none"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" d="M30 62Q30 36 36 14"/><path transform="translate(36 34) rotate(10.3)" d="M0 0Q15 -16.0 0 -32Q-15 -16.0 0 0Z"/><path transform="translate(30 56) rotate(-43.0)" d="M0 0Q7 -15.0 0 -30Q-7 -15.0 0 0Z"/><path transform="translate(30 58) rotate(48.7)" d="M0 0Q7 -15.0 0 -30Q-7 -15.0 0 0Z"/><path transform="translate(30 46) rotate(-28.6)" d="M0 0Q7 -12.0 0 -24Q-7 -12.0 0 0Z"/></g>',
     dice: 'M4 2H20L22 4V20L20 22H4L2 20V4ZM6 6V9H9V6ZM15 6V9H18V6ZM10.5 10.5V13.5H13.5V10.5ZM6 15V18H9V15ZM15 15V18H18V15Z',
     star: 'M12 1L15 8.5L23 9L17 14L19 22L12 17.5L5 22L7 14L1 9L9 8.5Z',
     fort: 'M2 22V7H6V10H9V7H15V10H18V7H22V22H14V16H10V22Z',
@@ -81,7 +85,7 @@
     harbour: 'M12 1L15 4L13 7V9H17V12H13V18L18 15L16 13H22V18L12 23L2 18V13H8L6 15L11 18V12H7V9H11V7L9 4Z',
     great: 'M12 1L14 5V9H18V13H21V18H23V22H1V18H3V13H6V9H10V5ZM10 22H14V17L12 15L10 17Z'
   };
-  const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${I[n] || I.building}"/></svg>`;
+  const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${(I[n] || I.building)[0] === '<' ? I[n] : `<path fill-rule="evenodd" d="${I[n] || I.building}"/>`}</svg>`;
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   // Colours come from the rules' roster. Ink or white on them is whichever contrasts more.
   const COLOR = {}, LIGHT = {}, PEOPLE = root.Core.DATA.peoples;
@@ -152,11 +156,12 @@
     for (const t of list) {
       keep.add(t.id);
       let b = banners.get(t.id);
-      if (!b) { b = { el: document.createElement('div') }; $('labels').appendChild(b.el); banners.set(t.id, b); }
+      if (!b) { b = { el: document.createElement('button') }; b.el.dataset.act = 'city:' + t.id; $('labels').appendChild(b.el); banners.set(t.id, b); }
       b.i = t.i;
       const html = `<span class="e">${ic(t.people)}</span><span class="nm${t.name.length > 13 && t.name.includes(' ') ? ' long' : ''}">${esc(t.name)}</span><span class="pp">${t.pop}</span>` +
         (t.mine ? `<span class="mk">${t.making ? ic(t.making) + t.turns : ic('work')}</span>` : '') + (t.hurt < 1 ? `<span class="hurt"><i style="width:${t.hurt * 100}%"></i></span>` : '');
       if (b.html !== html) { b.el.innerHTML = b.html = html; b.w = 0; }
+      b.el.setAttribute('aria-label', `Open ${t.name}`);
       b.el.style.setProperty('--p', COLOR[t.people]);
       b.base = `city${LIGHT[t.people] ? ' dark' : ''}${t.mine && !t.making ? ' idle' : ''}`;
       b.cls = '';
@@ -179,9 +184,11 @@
   }
 
   // ---- Gestures on the world
-  function gestures(el, h) {
-    const pts = new Map();
-    let moved = false, t0 = 0, vx = 0, vy = 0, lastT = 0, pinch = 0, cx = 0, cy = 0, lastTap = { t: 0, x: 0, y: 0 };
+  function gestures(els, h) { const st = gestureState(); els.forEach(el => bindGestures(el, h, st)); }
+  const gestureState = () => ({ pts: new Map(), lastTap: { t: 0, x: 0, y: 0 } });
+  function bindGestures(el, h, G) {
+    const pts = G.pts;
+    let { moved = false, t0 = 0, vx = 0, vy = 0, lastT = 0, pinch = 0, cx = 0, cy = 0, lastTap } = G;
     const mid = () => { const a = [...pts.values()]; return [(a[0].x + a[1].x) / 2, (a[0].y + a[1].y) / 2, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)]; };
     el.addEventListener('pointerdown', e => {
       if (e.button > 0) return;
@@ -237,5 +244,64 @@
     return s + `<text x="${L}" y="${H - 6}">Turn ${t0}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Turn ${t1}</text></svg>`;
   }
 
-  const UI = root.UI = { $, ic, I, esc, COLOR, yields, plate, hp, btn, gauge, panel, closePanel, panelOpen, sheet, say, labels, follow, gestures, chart, farScale: 0.66, set onAct(f) { onAct = f; } };
+  // ---- The map in small: land, sea, borders, cities, units and the water that goes next.
+  const LAND = { meadow: '#93b257', scrub: '#bdb56c', dune: '#e6d29a', wood: '#5f8c48', crag: '#cbc6b8', mud: '#8d7762', kelpbed: '#7d9a4a', saltpan: '#f1ecdf', reef: '#dd9c86', silt: '#ae9e76' };
+  function known(S, asp) {
+    let x0 = 99, x1 = 0, y0 = 99, y1 = 0; const seen = S.players[S.you].seen;
+    for (let i = 0; i < seen.length; i++) if (seen[i]) { const x = i % S.W, y = i / S.W | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    // A column is wider than a row is tall by 2/sqrt(3).
+    const r = asp / 1.155; let h = Math.max(y1 - y0 + 3, 10, (x1 - x0 + 3) / r), w = h * r; if (w > S.W + 0.5) { w = S.W + 0.5; h = w / r; }
+    const cl = (v, m) => m < 0 ? m / 2 : Math.max(0, Math.min(m, v));
+    return { x: cl((x0 + x1 + 1.5 - w) / 2, S.W + 0.5 - w), y: cl((y0 + y1 + 1 - h) / 2, S.H - h), w, h };
+  }
+  function drawMap(cv, S, o) {
+    const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(3, root.devicePixelRatio || 1); if (!w || !h) return;
+    if (cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
+    const f = o.big ? { x: 0, y: 0, w: S.W + 0.5, h: S.H } : known(S, w / h);
+    const g = cv.getContext('2d'), a = w / f.w, b = h / f.h, C = root.Core; g.setTransform(k, 0, 0, k, 0, 0);
+    g.fillStyle = '#c9d6d3'; g.fillRect(0, 0, w, h);
+    const X = i => (i % S.W + 0.5 * ((i / S.W | 0) & 1) - f.x) * a, Y = i => ((i / S.W | 0) - f.y) * b, seen = S.players[S.you].seen;
+    for (let i = 0; i < S.tiles.length; i++) {
+      if (!seen[i]) continue; const t = S.tiles[i], sea = t.elev < S.sea;
+      g.fillStyle = sea ? (t.elev === S.sea - 1 ? '#4db7b2' : '#17717d') : LAND[t.ground] || '#a9a070'; g.fillRect(X(i), Y(i), a + 0.6, b + 0.6);
+      if (t.owner >= 0) { g.globalAlpha = sea ? 0.35 : 0.5; g.fillStyle = COLOR[S.players[t.owner].people]; g.fillRect(X(i), Y(i), a + 0.6, b + 0.6); g.globalAlpha = 1; }
+      if (sea && o.fall && C.willBare(S, i) === o.fall) { g.fillStyle = '#fff3c4'; const q = Math.max(1.4, a * 0.4); g.fillRect(X(i) + (a - q) / 2, Y(i) + (b - q) / 2, q, q); }
+    }
+    const R = Math.max(1.8, a * 0.42);
+    for (const n of S.units) if (seen[n.i] === 2 || n.owner === S.you) { g.beginPath(); g.arc(X(n.i) + a / 2, Y(n.i) + b / 2, R, 0, 7); g.fillStyle = COLOR[S.players[n.owner].people]; g.fill(); g.lineWidth = o.big ? 1.5 : 1; g.strokeStyle = n.owner === S.you ? '#fff' : '#10343a'; g.stroke(); }
+    for (const t of S.towns) if (seen[t.i]) { const q = Math.max(6, a * 1.15), x = X(t.i) + a / 2, y = Y(t.i) + b / 2; g.fillStyle = '#10343a'; g.fillRect(x - q / 2 - 1.5, y - q / 2 - 1.5, q + 3, q + 3); g.fillStyle = t.owner === S.you ? '#fff' : COLOR[S.players[t.owner].people]; g.fillRect(x - q / 2, y - q / 2, q, q); g.fillStyle = COLOR[S.players[t.owner].people]; g.fillRect(x - q / 4, y - q / 4, q / 2, q / 2);
+      if (o.big) { g.font = '700 15px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#f8fbf5'; const m = g.measureText(t.name).width / 2, tx = Math.max(m + 3, Math.min(w - m - 3, x)), ty = y - q / 2 - 5 < 14 ? y + q / 2 + 15 : y - q / 2 - 5; g.strokeText(t.name, tx, ty); g.fillStyle = '#10343a'; g.fillText(t.name, tx, ty); } }
+    if (o.cam) { const c = o.cam, x = (c.x / Math.sqrt(3) + 0.5 - f.x) * a, y = (c.z / 1.5 + 0.5 - f.y) * b, vw = c.w / Math.sqrt(3) * a, vh = c.h / 1.5 * b; g.strokeStyle = '#10343a'; g.lineWidth = 3.5; g.strokeRect(x - vw / 2, y - vh / 2, vw, vh); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.strokeRect(x - vw / 2, y - vh / 2, vw, vh); }
+  }
+  function mapTile(cv, S, px, py) { const r = cv.getBoundingClientRect(), y = Math.max(0, Math.min(S.H - 1, Math.floor((py - r.top) / r.height * S.H))), x = Math.max(0, Math.min(S.W - 1, Math.floor((px - r.left) / r.width * (S.W + 0.5) - 0.5 * (y & 1)))); return y * S.W + x; }
+
+  // ---- Markers at the edge of the view for things that are out of sight.
+  const marks = new Map(); let wanted = [];
+  function edges(list) {
+    wanted = list; const keep = new Set(list.map(m => m.key));
+    for (const [k, m] of marks) if (!keep.has(k)) { m.el.remove(); marks.delete(k); }
+    for (const m of list) { let e = marks.get(m.key); if (!e) { e = { el: document.createElement('button') }; e.el.className = 'edge'; $('edges').appendChild(e.el); marks.set(m.key, e); } e.i = m.i; const html = `<i class="pt">${ic('arrow')}</i><span class="in">${ic(m.icon)}</span>`; if (e.html !== html) e.el.innerHTML = e.html = html; e.el.className = 'edge ' + (m.cls || ''); e.el.dataset.act = m.act; e.el.setAttribute('aria-label', m.label); e.x = null; }
+    placeEdges();
+  }
+  let view = () => ({ l: 0, t: 60, r: innerWidth, b: innerHeight - 90, mini: null });
+  function placeEdges() {
+    if (!wanted.length || !root.View || !View.project) return;
+    const v = view(), cx = (v.l + v.r) / 2, cy = (v.t + v.b) / 2, put = [];
+    for (const m of wanted) {
+      const e = marks.get(m.key), p = View.project(m.i); if (!e) continue;
+      const inside = p.x > v.l + 6 && p.x < v.r - 6 && p.y > v.t && p.y < v.b;
+      if (inside) { if (e.vis !== 0) { e.el.style.display = 'none'; e.vis = 0; } continue; }
+      const dx = p.x - cx, dy = p.y - cy, hw = (v.r - v.l) / 2 - 27, hh = (v.b - v.t) / 2 - 27, k = Math.min(hw / Math.max(1e-3, Math.abs(dx)), hh / Math.max(1e-3, Math.abs(dy)));
+      let x = cx + dx * k, y = cy + dy * k; const side = Math.abs(Math.abs(x - cx) - hw) < 1;
+      if (v.mini && x > v.mini.left - 27 && x < v.mini.right + 27 && y > v.mini.top - 27 && y < v.mini.bottom + 27) y = v.mini.top > innerHeight / 2 ? v.mini.top - 27 : v.mini.bottom + 27;
+      if (v.notes && x < v.notes.right + 27 && y < v.notes.bottom + 27) y = v.notes.bottom + 27;
+      for (let n = 0; n < 6; n++) { const q = put.find(o => Math.hypot(o[0] - x, o[1] - y) < 48); if (!q) break; if (side) y = q[1] + 49 > v.b - 24 ? q[1] - 49 : q[1] + 49; else x = q[0] + 49 > v.r - 24 ? q[0] - 49 : q[0] + 49; }
+      put.push([x, y]); if (e.vis !== 1) { e.el.style.display = ''; e.vis = 1; }
+      const X = Math.round(x - 24), Y = Math.round(y - 24), A = Math.round(Math.atan2(dy, dx) * 57.3);
+      if (e.x !== X || e.y !== Y || e.a !== A) { e.el.style.transform = `translate(${X}px,${Y}px)`; e.el.firstChild.style.transform = `rotate(${A}deg)`; e.x = X; e.y = Y; e.a = A; }
+    }
+  }
+  function floatText(i, text, cls) { const p = View.project(i); if (!p) return; const d = document.createElement('div'); d.className = 'dmg ' + (cls || ''); d.textContent = text; d.style.left = p.x + 'px'; d.style.top = p.y - 26 + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
+
+  const UI = root.UI = { drawMap, mapTile, edges, placeEdges, floatText, set view(f) { view = f; }, LIGHT, $, ic, I, esc, COLOR, yields, plate, hp, btn, gauge, panel, closePanel, panelOpen, sheet, say, labels, follow, gestures, chart, farScale: 0.66, set onAct(f) { onAct = f; } };
 })(window);
