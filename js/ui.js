@@ -170,6 +170,16 @@
     for (const [id, b] of banners) if (!keep.has(id)) { b.el.remove(); banners.delete(id); }
     follow();
   }
+  // Boxes the city names must keep clear of: the small map and its neighbours, and the notes.
+  let blocks = [], blocksAt = -1e9;
+  function clearOf(x, y, w, hgt) {
+    const now = performance.now(); if (now - blocksAt > 200) { blocksAt = now; blocks = [...$('side').children, ...$('notes').children].map(e => e.getBoundingClientRect()).filter(r => r.width && r.height); }
+    const hit = yy => blocks.find(r => x < r.right + 4 && x + w > r.left - 4 && yy < r.bottom + 4 && yy + hgt > r.top - 4);
+    const r = hit(y); if (!r) return y;
+    // Slip above or below if it is a short way; otherwise the name fades out.
+    const up = Math.floor(r.top - hgt - 5), down = Math.ceil(r.bottom + 5), go = [up, down].filter(v => Math.abs(v - y) <= 34 && !hit(v)).sort((a, b) => Math.abs(a - y) - Math.abs(b - y))[0];
+    return go == null ? null : go;
+  }
   function follow() {
     if (!banners.size || !root.View || !View.project) return;
     for (const b of banners.values()) {
@@ -178,8 +188,9 @@
       if (b.vis !== 1) { b.el.style.display = ''; b.vis = 1; b.w = 0; }
       const cls = b.base + (p.scale < UI.farScale ? ' far' : '');
       if (cls !== b.cls) { b.el.className = b.cls = cls; b.w = 0; }
-      if (!b.w) b.w = b.el.offsetWidth;
-      const x = Math.round(p.x - b.w / 2), y = Math.round(p.y + 14 + 12 * Math.min(1.6, p.scale / UI.farScale));
+      if (!b.w) { b.w = b.el.offsetWidth; b.h = b.el.offsetHeight; }
+      const x = Math.round(p.x - b.w / 2), y0 = Math.round(p.y + 14 + 12 * Math.min(1.6, p.scale / UI.farScale)), y1 = clearOf(x, y0, b.w, b.h), y = y1 == null ? y0 : y1, out = y1 == null;
+      if (out !== b.out) { b.out = out; b.el.style.opacity = out ? 0 : ''; b.el.style.pointerEvents = out ? 'none' : ''; }
       if (x !== b.x || y !== b.y) { b.el.style.transform = `translate(${x}px,${y}px)`; b.x = x; b.y = y; }
     }
   }

@@ -564,12 +564,25 @@
   };
   const picture = id => `<svg class="pic" viewBox="0 0 240 90" preserveAspectRatio="xMidYMax ${innerHeight < 500 ? 'meet' : 'slice'}" aria-hidden="true">${box('#7cc4c0', 0, 0, 240, 90)}${dot('#a7dad3', 196, 22, 15)}${box('#d8c48c', 0, 70, 240, 20)}${(PIC[id] || (() => tree(70, 76, 40) + pt('S', 'M108 76V34H126V76ZM136 76V46H152V76Z') + dot('G', 176, 60, 9)))()}</svg>`;
 
+  // A painted, living scene over our own drawing, which stays as the fallback. It always stops when its card goes.
+  let stopArt = null, artOn = null;
+  function endArt() { const f = stopArt; stopArt = artOn = null; if (typeof f === 'function') try { f(); } catch (x) { console.error(x); } }
+  function paintScene(id) {
+    endArt(); const A = root.Scenes, box = $('scene').querySelector('.art'); if (!box || !A || !A.show) return;
+    const cv = document.createElement('canvas');
+    try {
+      if (!A.has || !A.has(id)) return;
+      const k = Math.min(3, root.devicePixelRatio || 1); box.appendChild(cv); cv.width = Math.round(box.clientWidth * k); cv.height = Math.round(box.clientHeight * k);
+      artOn = cv; stopArt = A.show(cv, id, { reduced: calm.matches });
+    } catch (x) { console.error(x); endArt(); cv.remove(); }
+  }
+  new MutationObserver(() => { if (artOn && ($('scene').hidden || !artOn.isConnected)) endArt(); }).observe($('scene'), { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
   function eventView() {
     const e = S.event; if (!e || !e.choices) return false;
     auto = false; sel = null; refresh(); Sound.play('find');
     const sc = $('scene'); sc.className = 'find';
-    sc.innerHTML = `<div class="card">${picture(e.id)}<div class="in"><h2>${esc(e.title)}</h2><p class="tale">${esc(e.text)}</p><div class="picks">${e.choices.map((c, k) => { const id = c.id != null ? c.id : k, no = c.ok === false ? c.why || 'Not possible now.' : ''; return `<button data-act="choose:${id}" ${no ? 'disabled' : ''}><b>${esc(c.text)}</b><span>${esc(c.effect || '')}</span>${no ? `<span class="no">${esc(no)}</span>` : ''}</button>`; }).join('')}</div></div></div>`;
-    sc.hidden = false; sc.focus(); UI.edges([]);
+    sc.innerHTML = `<div class="card"><div class="art">${picture(e.id)}</div><div class="in"><h2>${esc(e.title)}</h2><p class="tale">${esc(e.text)}</p><div class="picks">${e.choices.map((c, k) => { const id = c.id != null ? c.id : k, no = c.ok === false ? c.why || 'Not possible now.' : ''; return `<button data-act="choose:${id}" ${no ? 'disabled' : ''}><b>${esc(c.text)}</b><span>${esc(c.effect || '')}</span>${no ? `<span class="no">${esc(no)}</span>` : ''}</button>`; }).join('')}</div></div></div>`;
+    sc.hidden = false; sc.focus(); UI.edges([]); paintScene(e.id);
     const T = town(e.town), at = Number.isInteger(e.i) ? e.i : T ? T.i : homeOf(you());
     View.mark({ selected: at }); focus(at); return true;
   }
