@@ -938,6 +938,7 @@ function cast(px, py) { const r = canvas.getBoundingClientRect(); _r.set((px - r
 V.pick = (x, y) => { if (!st) return -1; placeCam(); const p = cast(x, y); return hexAt(p.x, p.z); };
 V.project = i => { if (!st || !(i >= 0)) return { x: 0, y: 0, on: false, scale: 1 }; placeCam(); const x = cx(i), z = cz(i); _v.set(x, surf(x, z), z).project(cam); const X = (_v.x + 1) / 2 * view.w, Y = (1 - _v.y) / 2 * view.h; return { x: X, y: Y, on: X > -40 && Y > -40 && X < view.w + 40 && Y < view.h + 40, scale: base() / T.span }; };
 // comfortably inside the clear part of the screen, away from the top bar and the bottom sheet
+V.pause = on => { paused = !!on; if (!paused) wake(500); };
 V.visible = i => { const p = V.project(i); return !!p.on && p.x > view.w * .10 && p.x < view.w * .90 && p.y > view.h * .15 && p.y < view.h * .74; };
 V.camera = () => ({ x: T.x, z: T.z, span: T.span / wide() });
 V.setCamera = c => { if (!c || !isFinite(c.x) || !isFinite(c.z)) return; T.x = c.x; T.z = c.z; if (c.span > 0) T.span = c.span * wide(); goal.on = false; vel.x = vel.z = 0; clampT(); wake(200); };
@@ -952,7 +953,8 @@ function size(force) { const w = canvas.clientWidth || innerWidth, h = canvas.cl
 
 /* ---------- frame ---------- */
 const stat = V.stats = { calls: 0, tris: 0, load: 0, ms: 0 }; let fN = 0, fSum = 0, lastRaf = 0, lastTouch = 0;
-function frame(now) { requestAnimationFrame(frame); if (!st || document.hidden) return; const active = now < activeUntil || tweens.length > 0 || goal.on; if (active) lastTouch = now; const gap = now - lastRaf; lastRaf = now; if (active && gap < 200 && !tierPinned) { fSum += gap; if (++fN >= 50) { if (fSum / fN > 27 && tierV > 0) setTier(tierV - 1); fN = fSum = 0; } } if (!active && now - lastRender < (now - lastTouch < 5000 ? 32 : 75)) return;
+let paused = false; // held while a full-screen leader scene is up
+function frame(now) { requestAnimationFrame(frame); if (!st || paused || document.hidden) return; const active = now < activeUntil || tweens.length > 0 || goal.on; if (active) lastTouch = now; const gap = now - lastRaf; lastRaf = now; if (active && gap < 200 && !tierPinned) { fSum += gap; if (++fN >= 50) { if (fSum / fN > 27 && tierV > 0) setTier(tierV - 1); fN = fSum = 0; } } if (!active && now - lastRender < (now - lastTouch < 5000 ? 32 : 75)) return;
   const dt = Math.min(.05, (now - lastRender) / 1000); lastRender = now; render(now, dt); }
 function render(now, dt) { size(); U.uTime.value = now / 1000 % 4000; for (let i = tweens.length - 1; i >= 0; i--) { const o = tweens[i]; if (!o) continue; const t = (now - o.t0) / o.ms; if (t >= 1) endTween(o); else o.f(Math.max(0, t)); }
   if (goal.on) { const t = clamp((now - goal.t0) / goal.ms, 0, 1), e = 1 - Math.pow(1 - t, 3); T.x = lerp(goal.x0, goal.x, e); T.z = lerp(goal.z0, goal.z, e); T.span = lerp(goal.s0, goal.span, e); clampT(); if (t >= 1) goal.on = false; }
