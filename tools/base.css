@@ -197,3 +197,8 @@ body.legend #bar,body.legend #sheet,body.legend #hint,body.busy #bar,body.busy #
 
 .city .pp{gap:3px} .city .pp .ic{width:15px;height:15px} .city .mk small{font-size:13px;font-weight:500} #hint .ic{width:18px;height:18px;vertical-align:-3px}
 .best .row{padding-right:12px}
+
+#scene.city{background:var(--enamel-lo)} #scene.city .flag{width:150px} #scene.city h2{font-size:min(13vw,60px);line-height:1}
+@keyframes arming{0%,70%{opacity:.6}100%{opacity:1}} #main[data-commit]{animation:arming .6s ease-in}
+.acts.strike{justify-content:flex-start} .acts.strike .btn{flex:0 0 52%;min-height:52px;font-size:19px}
+#scene.city>p,#scene.cheer>p,#scene.end>p{max-width:min(100%,460px);white-space:normal;overflow-wrap:break-word}#scene.city{align-items:center}#scene.city>p{width:100%}

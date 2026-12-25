@@ -220,13 +220,14 @@
     return b ? [{ type: 'spend', id: 0, text: b.text }].concat(out) : out;
   }
   let around = -1, stuck = new Set();
-  const goodAgain = () => you().salt >= 150 && Core.bestBuys(S).some(b => b.ok);
+  const offersToBuy = () => Core.bestBuys(S).filter(b => !(b.action.kind === 'gift' && (S.gave || {})[b.action.to] === S.turn));
+  const goodAgain = () => you().salt >= 150 && offersToBuy().some(b => b.ok);
   // A pile of gold is a chance: every few turns, the best thing it can buy.
-  function goodBuy() { return you().salt >= 150 && !(S.turn < (S.spendFrom || 0)) && Core.bestBuys ? Core.bestBuys(S).find(b => b.ok && can(b.action)) : null; }
+  function goodBuy() { return you().salt >= 150 && !(S.turn < (S.spendFrom || 0)) && Core.bestBuys ? offersToBuy().find(b => b.ok && can(b.action)) : null; }
   function nextTodo() { return todos()[0] || { type: 'end', text: 'End turn' }; }
   function mainAction() {
     if (S.over) return { text: 'See the results', cls: 'sun', icon: 'power', run: gameOver };
-    if (pending) return pending.kind === 'attack' ? { text: 'Attack', cls: 'coral', icon: 'sword', run: confirm } : { text: pending.settle ? 'Send the settlers' : 'Move here', cls: 'sun', icon: 'move', run: confirm };
+    if (pending) return pending.kind === 'attack' ? { text: 'Not yet', cls: 'wait', icon: 'close', run: () => DO.cancel() } : { text: pending.settle ? 'Send the settlers' : 'Move here', cls: 'sun', icon: 'move', run: confirm };
     const n = nextTodo();
     if (n.type === 'event') return { text: 'See the discovery', cls: 'sun', icon: 'find', run: eventView };
     if (n.type === 'spend') return { text: 'Spend your gold', cls: 'sun', icon: 'salt', run: () => doTodo(n) };
@@ -312,7 +313,7 @@
       const to = exploreTo(u); return to >= 0 && can({ type: 'move', unit: u.id, to }) ? sun('Look for land', 'move', () => act({ type: 'move', unit: u.id, to })) : null;
     }
     const hit = Core.targets(S, u.id).map(i => [i, Core.preview(S, u.id, i)]).filter(x => x[1] && !x[1].dies).sort((a, b) => (b[1].kills ? 9 : 0) + b[1].deal - b[1].take - ((a[1].kills ? 9 : 0) + a[1].deal - a[1].take))[0];
-    if (hit && can({ type: 'attack', unit: u.id, to: hit[0] }) && (hit[1].kills || hit[1].deal >= hit[1].take)) return sun('See the attack', 'sword', () => { pending = { kind: 'attack', to: hit[0], path: [u.i, hit[0]], preview: hit[1] }; refresh(); });
+    if (hit && can({ type: 'attack', unit: u.id, to: hit[0] }) && (hit[1].kills || hit[1].deal >= hit[1].take)) return sun('See the attack', 'sword', () => { pending = { at: performance.now(), kind: 'attack', to: hit[0], path: [u.i, hit[0]], preview: hit[1] }; refresh(); });
     const reach = Object.keys(Core.reach(S, u.id)).map(Number), loot = reach.find(i => S.tiles[i].find && seen(i) && !Core.isSea(S, i) && ['ruin', 'wreck'].includes(S.tiles[i].find) && can({ type: 'move', unit: u.id, to: i }));
     if (loot != null) return sun(S.tiles[loot].find === 'ruin' ? 'Search the ruins' : 'Search the wreck', 'find', () => act({ type: 'move', unit: u.id, to: loot }));
     if (K.scout) { const to = exploreTo(u); return to >= 0 && can({ type: 'move', unit: u.id, to }) ? sun('Explore', 'move', () => explore(u.id)) : rest('Rest here'); }
@@ -360,17 +361,17 @@
     const i = View.pick(x, y);
     if (moveTo) { if (moveTo.sites.includes(i)) previewShore(i); else say('Tap one of the marked tiles.'); return; }
     if (i < 0) return select(null);
-    if (pending && pending.to === i) return confirm();
+    if (pending && pending.to === i) return performance.now() - (pending.at || 0) < 600 ? undefined : confirm();
     if (dbl) { lastZoom = lastZoom > 1.2 ? 0.8 : 1.7; return focus(i, lastZoom); }
     Sound.play('tap');
     const u = sel && sel.type === 'unit' && unit(sel.id);
     const own = S.towns.find(q => q.i === i && q.owner === S.you);
     if (own && !(sel && sel.type === 'town' && sel.id === own.id)) return select({ type: 'town', id: own.id });
     if (u && u.owner === S.you && i !== u.i) {
-      if (Core.targets(S, u.id).includes(i)) { pending = { kind: 'attack', to: i, path: [u.i, i], preview: Core.preview(S, u.id, i) }; refresh(); return hint('fight', 'The result shown is exact. There is no luck in a fight.'); }
-      if (Object.prototype.hasOwnProperty.call(Core.reach(S, u.id), i)) { pending = { kind: 'move', to: i, path: Core.path(S, u.id, i) || [] }; return refresh(); }
+      if (Core.targets(S, u.id).includes(i)) { pending = { at: performance.now(), kind: 'attack', to: i, path: [u.i, i], preview: Core.preview(S, u.id, i) }; refresh(); return hint('fight', 'The result shown is exact. There is no luck in a fight.'); }
+      if (Object.prototype.hasOwnProperty.call(Core.reach(S, u.id), i)) { pending = { at: performance.now(), kind: 'move', to: i, path: Core.path(S, u.id, i) || [] }; return refresh(); }
       const o = unitAt(i), route = !S.towns.some(q => q.i === i && seen(i)) && !(o && (o.owner === S.you || seen(i) === 2)) && Object.keys(Core.reach(S, u.id)).length ? Core.path(S, u.id, i) || [] : [];
-      if (route.length) { pending = { kind: 'move', to: i, path: route, far: Math.max(1, Math.ceil(route.length / Math.max(1, Core.maxMoves(S, u)))) }; return refresh(); }
+      if (route.length) { pending = { at: performance.now(), kind: 'move', to: i, path: route, far: Math.max(1, Math.ceil(route.length / Math.max(1, Core.maxMoves(S, u)))) }; return refresh(); }
     }
     if (!seen(i)) return select({ type: 'tile', i });
     const t = S.towns.find(q => q.i === i), v = seen(i) === 2 || (unitAt(i) || {}).owner === S.you ? unitAt(i) : null;
@@ -391,9 +392,11 @@
   const rivalsInSight = () => S.units.filter(u => u.owner !== S.you && seen(u.i) === 2).map(u => u.id).join();
   async function act(action, after) {
     if (busy) return;
+    const gift = action.type === 'offer' && action.kind === 'gift'; if (gift && (S.gave || {})[action.to] === S.turn) { say('They will take one gift a turn.'); return false; }
     const snap = action.type === 'move' ? JSON.stringify(S) : null, before = snap && you().seen.slice(), foes = snap && rivalsInSight(), u = action.unit != null && unit(action.unit);
     const ev = run(action);
     if (!ev) { pending = null; refresh(); return false; }
+    if (gift) (S.gave = S.gave || {})[action.to] = S.turn;
     if (action.unit != null) stopExploring(action.unit);
     pending = null; clearHint();
     const quiet = snap && ev.every(e => e.type === 'move') && you().seen.every((v, i) => (v > 0) === (before[i] > 0)) && rivalsInSight() === foes;
@@ -408,7 +411,7 @@
     View.sync(S);
     if (u && !unit(u.id)) sel = action.type === 'found' ? { type: 'town', id: (S.towns.find(t => t.i === u.i) || {}).id } : null;
     if (sel && sel.type === 'town' && !town(sel.id)) sel = null;
-    tell(ev);
+    tell(ev); await cityMoments(ev);
     if (after) after();
     if (S.over) return gameOver();
     // A finished unit hands over to the next one so the thumb never hunts.
@@ -532,7 +535,8 @@
     const show = ev.filter(e => e.seen !== false), cut = show.findIndex(e => e.type === 'bare'); let told = [];
     try {
       told = await replay(cut < 0 ? show : show.slice(0, cut), W);
-      if (cut >= 0) { rush = false; await seaFall(show[cut]); told = told.concat(show.slice(cut + 1).map(e => newsOf(e)).filter(Boolean)); }
+      await cityMoments(cut < 0 ? show : show.slice(0, cut));
+      if (cut >= 0) { rush = false; await seaFall(show[cut]); told = told.concat(show.slice(cut + 1).map(e => newsOf(e)).filter(Boolean)); document.body.classList.remove('spectacle'); await cityMoments(show.slice(cut + 1)); }
     } catch (e) { console.error(e); }
     setBusy(false); document.body.classList.remove('spectacle');
     View.sync(S); Sound.setSea(S.sea); record(); refresh(); save();
@@ -768,6 +772,16 @@
       await page('cheer', `${chips}<div class="medal">${ic('goal')}</div><p class="kick">Ambition achieved</p><h2>${esc(e.name)}</h2>${name ? `<p class="line">${esc(name)}</p>` : ''}<p>${esc(what || '')}</p>${btn('Continue', 'endscene', 'sun')}`);
     }
   }
+  // A city changing hands always has the screen to itself.
+  async function cityMoments(ev) {
+    for (const e of ev) if (e.type === 'capture' && (e.from === S.you || e.by === S.you)) {
+      const lost = e.from === S.you, p = lost ? e.by : e.from, left = S.towns.filter(t => t.owner === S.you).length, was = document.body.classList.contains('busy'); auto = false; if (was) setBusy(false);
+      Sound.play(lost ? 'lose' : 'win'); View.sync(S); await focus(e.i, 1.1);
+      $('scene').style.setProperty('--p', UI.COLOR[people(lost ? p : S.you)]);
+      const done = page('city', `<div class="flag${UI.LIGHT[people(lost ? p : S.you)] ? ' dark' : ''}">${ic(people(lost ? p : S.you))}</div><p class="kick">${lost ? 'City lost' : 'City captured'}</p><h2>${esc(e.name)}</h2><p class="line">${lost ? `The ${esc(S.players[p].name)} has taken ${e.capital ? 'your capital' : 'your city'}.` : `You have taken it from the ${esc(S.players[p].name)}.`}</p><p>${e.salt ? `${lost ? 'They took' : 'You took'} ${e.salt} gold. ` : ''}You hold ${plural(left, 'city', 'cities')} now.${lost && left ? ' Send troops to win it back.' : ''}</p>${btn('Continue', 'endscene', 'sun')}`);
+      await done; if (was) setBusy(true);
+    }
+  }
   const page = (cls, html) => new Promise(f => { const sc = $('scene'); sc.className = cls; sc.innerHTML = html; UI.guard(); sc.hidden = false; sc.scrollTop = 0; sc.focus(); sceneDone = f; });
   let sceneDone = null;
   function endScene() { if ($('scene').hidden) return false; $('scene').hidden = true; const f = sceneDone; sceneDone = null; refresh(); if (f) f(); return true; }
@@ -840,10 +854,12 @@
       `<button data-act="tide" class="${f && left <= 3 ? 'soon' : ''}" aria-label="${f ? `Sea Fall in ${plural(left, 'turn')}. Show the new shoreline` : 'No more Sea Falls'}">${gauge(left, 15)}<span><small>Sea Fall</small>${f ? left : 'Done'}</span></button>` +
       `<button data-act="menu" aria-label="Menu">${ic('menu')}</button>`;
   }
+  // Attack, going to war and the like are never read from a button that has only just changed.
+  const COMMITS = /^(Attack|Not yet|Send the settlers|Move here|Found |End turn|Run turns|Finish)/;
   function drawBar() {
-    const m = mainAction(), off = (Core.todo(S) || []).some(t => t.type === 'offer'), st = (Core.todo(S) || []).some(t => t.type === 'study');
+    const m = mainAction(); m.commit = COMMITS.test(m.text); const off = (Core.todo(S) || []).some(t => t.type === 'offer'), st = (Core.todo(S) || []).some(t => t.type === 'study');
     $('bar').innerHTML = `<button class="btn tool wide3" data-act="research">${ic('study')}Research${st ? '<i class="dot"></i>' : ''}</button><button class="btn tool" data-act="rivals">${ic('rivals')}Rivals${off ? '<i class="dot"></i>' : ''}</button><button class="btn tool" data-act="power">${ic('power')}Power</button>` +
-      `<button class="btn ${m.cls}" id="main" data-act="main">${m.icon ? ic(m.icon) : ''}<span>${esc(m.text)}</span></button>`;
+      `<button class="btn ${m.cls}" id="main" data-act="main" ${m.commit ? 'data-commit' : ''}>${m.icon ? ic(m.icon) : ''}<span>${esc(m.text)}</span></button>`;
   }
   // Small map, way home, and markers for what is out of sight.
   function camBox() { const c = View.camera(), v = openView(), px = worldWide(c) / innerWidth; return { x: c.x + ((v.l + v.r) - innerWidth) / 2 * px, z: c.z + ((v.t + v.b) - innerHeight) / 2 * px / 0.76, w: (v.r - v.l) * px, h: (v.b - v.t) * px / 0.76 }; }
@@ -895,7 +911,7 @@
   function showSite(u) {
     const best = sitesFor(u).find(q => q.i !== u.i); if (!best) return;
     const route = Core.path(S, u.id, best.i) || [];
-    pending = { kind: 'move', to: best.i, path: route, far: Math.max(1, Math.ceil(route.length / Math.max(1, Core.maxMoves(S, u)))), settle: true }; refresh(); focus(best.i);
+    pending = { at: performance.now(), kind: 'move', to: best.i, path: route, far: Math.max(1, Math.ceil(route.length / Math.max(1, Core.maxMoves(S, u)))), settle: true }; refresh(); focus(best.i);
   }
   function drawMarks() {
     if (legend) { const c = claims(); return View.mark({ selected: legendAt, ebb: true, claims: c ? c.filter(t => seen(t.i)).map(t => { const p = t.by; return p >= 0 ? { i: t.i, owner: p, colour: UI.COLOR[people(p)], contested: !!(t.rivals && t.rivals.length), mine: p === S.you } : null; }).filter(Boolean) : [] }); }
@@ -964,7 +980,7 @@
     const verdict = p.kills && p.dies ? 'Both are destroyed.' : p.kills ? (v ? `You destroy the ${name}.` : `You take ${name}.`) : p.dies ? 'Your unit would be destroyed.' : 'Both survive.';
     return `<div class="head"><h3>Attack ${esc(name)}<span class="sub"><b class="${p.dies ? 'bad' : 'good'}">${verdict}</b></span></h3><button class="x" data-act="cancel" aria-label="Cancel">${ic('close')}</button></div>
       <div class="fight"><div><strong>${esc(unitName(u))}${info(u, u.owner).sig ? STAR : ''}</strong>${hp(u.hp, maxHp(u), p.take)}<div>${p.take ? `loses ${p.take}` : 'unharmed'}</div></div><span class="vs">${ic('sword')}</span><div><strong>${esc(name)}${v && info(v, v.owner).sig ? STAR : ''}</strong>${hp(fhp, fmax, p.deal)}<div>loses ${p.deal || 0}</div></div></div>
-      ${v && info(v, v.owner).sig ? `<p class="note">${esc(info(v, v.owner).rule)}</p>` : ''}${(p.notes || []).length ? `<p class="note mute">${p.notes.map(n => esc(n).replace(/\.?$/, '.')).join(' ')}</p>` : ''}`;
+      ${v && info(v, v.owner).sig ? `<p class="note">${esc(info(v, v.owner).rule)}</p>` : ''}${(p.notes || []).length ? `<p class="note mute">${p.notes.map(n => esc(n).replace(/\.?$/, '.')).join(' ')}</p>` : ''}<div class="acts strike">${btn('Attack', 'attack', 'coral', 'sword')}</div>`;
   }
   function groundLine(i) {
     if (!seen(i)) return '<b>Unexplored.</b>';
@@ -1040,7 +1056,7 @@
   const gotGold = () => you().salt >= 60 && (Core.bestBuys ? Core.bestBuys(S).some(b => b.ok) : buys().some(b => b.cost <= you().salt));
   function treasury() {
     if (Core.bestBuys) {
-      const inc = Core.income(S, S.you).salt, b = Core.bestBuys(S);
+      const inc = Core.income(S, S.you).salt, b = offersToBuy();
       return panel({ title: 'Gold', body: `<p>You have <b>${stock(you()).salt} gold</b> and ${inc >= 0 ? `earn ${Math.round(inc)}` : `lose ${Math.round(-inc)}`} a turn.</p><h3 class="group">Best things to buy</h3>${b.length ? b.map((x, k) => (k === 0 && x.ok ? q => best1(q, 'The most for your gold this turn.') : q => q)(`<button class="row" data-act="dobuy:${k}" ${x.ok ? '' : 'disabled'}>${plate({ stake: 'goal', buy: 'salt', offer: 'deal' }[x.action.type] || 'salt', null, 1)}<span class="t"><span class="n">${esc(x.text)}</span></span><span class="r">${x.cost}<small>gold</small></span></button>`)).join('') : '<p class="mute">Nothing worth buying now.</p>'}`, foot: btn('Keep saving', 'close', 'plain wide') });
     }
     const inc = Core.income(S, S.you).salt, b = buys();
@@ -1112,7 +1128,7 @@
       const can = OFFERS.filter(o => (o[0] === 'truce') === war && !deals.some(d => d.type === o[0])), barWar = Core.offerBar(S, S.you, p.id, 'war');
       const mood = war ? 'war' : moodOf(p.id), line = mood === 'calm' ? '' : spoken(p.id, mood);
       const about = find(D.peoples, p.people), waiting = offs.some(o => o.from === p.id), asked = (me.asked || [])[p.id] === S.turn;
-      const offerBtn = ([k, i]) => { const bar = Core.offerBar(S, S.you, p.id, k), will = Core.wouldAccept(S, p.id, k), stop = bar || (asked && k !== 'gift' ? 'Ask again next turn.' : ''); return `<button class="row" data-act="offer:${p.id}:${k}" ${stop ? 'disabled' : ''}>${plate(i, null, 1)}<span class="t"><span class="n">${esc(D.offers[k].name)}</span><span class="d">${esc(stop || D.offers[k].blurb)}</span></span>${stop || k === 'gift' ? '' : `<span class="r ${will ? 'good' : 'bad'}">${will ? 'Would<br>accept' : 'Would<br>refuse'}</span>`}</button>`; };
+      const offerBtn = ([k, i]) => { if (k === 'gift' && (S.gave || {})[p.id] === S.turn) return `<button class="row" data-act="offer:${p.id}:gift" disabled>${plate('check', null, 1)}<span class="t"><span class="n">Gift sent</span><span class="d">They will take one gift a turn. Send another next turn.</span></span></button>`; const bar = Core.offerBar(S, S.you, p.id, k), will = Core.wouldAccept(S, p.id, k), stop = bar || (asked && k !== 'gift' ? 'Ask again next turn.' : ''); return `<button class="row" data-act="offer:${p.id}:${k}" ${stop ? 'disabled' : ''}>${plate(i, null, 1)}<span class="t"><span class="n">${esc(D.offers[k].name)}</span><span class="d">${esc(stop || D.offers[k].blurb)}</span></span>${stop || k === 'gift' ? '' : `<span class="r ${will ? 'good' : 'bad'}">${will ? 'Would<br>accept' : 'Would<br>refuse'}</span>`}</button>`; };
       return `<div class="rival"><div class="head">${face(p.id)}<h3>${esc(p.name)}<span class="sub">${Lead() && Lead().DATA[p.people] ? esc(Lead().DATA[p.people].name) + '. ' : ''}${war ? '<b class="bad">At war with you</b>' : `${MOOD(v)}, ${v > 0 ? '+' : ''}${v}`}${deals.length ? '. ' + esc(deals.map(d => `${D.offers[d.type].name} until turn ${d.until}`).join(', ')) : ''}</span></h3></div>
         <div class="stance" role="img" aria-label="${MOOD(v)}, ${v} on a scale from minus 100 to 100"><i style="left:${(v + 100) / 2}%"></i></div>
         ${line ? `<p class="line">\u201c${esc(line)}\u201d</p>` : ''}${why.length ? `<ul class="why">${why.map(r => `<li><span>${esc(r.text)}</span><b class="${r.n < 0 ? 'bad' : 'good'}">${r.n > 0 ? '+' : ''}${r.n}</b></li>`).join('')}</ul>` : `<p class="mute">${esc(about.blurb)}</p>`}${about.habit ? `<p class="note"><b>Habit:</b> ${esc(about.habit.text)}</p>` : ''}
@@ -1229,7 +1245,7 @@
   }
   const DO = {
     stake(i) { act({ type: 'stake', to: +i }, () => { stakeView(+i); say('Claim staked.'); }); },
-    dobuy(k) { const b = Core.bestBuys(S)[+k]; closePanel(true); if (b) act(b.action, () => { say(`${b.text}: done.`); fresh(); if (goodAgain()) treasury(); }); },
+    dobuy(k) { const b = offersToBuy()[+k]; closePanel(true); if (b) act(b.action, () => { say(`${b.text}: done.`); fresh(); if (goodAgain()) treasury(); }); },
     goals, choose, ambition(id) { closePanel(true); act({ type: 'ambition', id }, () => { const g = goal(); if (g) say(`Your ambition: ${goalInfo(g).name}.`); }); }, begin(id, ch) { closePanel(true); act({ type: 'start', town: +id, choice: ch }); }, runon: runOn,
     city(id) { closePanel(true); if (moveTo || !town(+id)) return; Sound.play('tap'); select({ type: 'town', id: +id }); },
     pickunit(id) { closePanel(true); if (unit(+id)) select({ type: 'unit', id: +id }); },
@@ -1266,6 +1282,7 @@
     answers(id) { answers(+id); },
     answer(t, choice) { closePanel(true); if (choice === 'follow') return chooseShore(+t); act({ type: 'answer', town: +t, choice }, () => { if (choice === 'channel') say(`${town(+t).name} has cut a canal. Its harbour stays open.`, 3500); nextAnswer(); }); },
     shoreback(id) { endShore(); refresh(); answers(+id); }, settle(id, i) { moveTo = { town: +id }; relocate(+i); },
+    attack() { if (pending && pending.kind === 'attack') return confirm(); },
     offer(p, kind) { act({ type: 'offer', to: +p, kind }, rivals); },
     sure(p) { sure = +p; rivals(); }, unsure() { sure = null; rivals(); },
     war(p) { sure = null; closePanel(true); act({ type: 'offer', to: +p, kind: 'war' }); },

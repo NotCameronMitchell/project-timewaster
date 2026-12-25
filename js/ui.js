@@ -111,10 +111,26 @@
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     if (b.closest('#panel,#scene') && performance.now() < armed) return;
+    if (tooSoon(b)) return;
     const [name, ...args] = b.dataset.act.split(':');
     if (name === 'more') { const on = b.parentNode.classList.toggle('open'); b.setAttribute('aria-expanded', on); return; }
     onAct(name, args, b);
   });
+
+  // A button that commits you must have been there, saying the same thing, for 0.6 s before it listens.
+  // Tapping while it waits starts the wait again, up to a limit, so a flurry of taps never commits.
+  const WAIT = 600, COMMIT = /^(war|offer|reply|dobuy|buy|buybest|stake|settle|answer|begin|choose|ambition|salvage|attack|endnow)(:|$)/, since = new Map();
+  const commits = b => b.hasAttribute('data-commit') || COMMIT.test(b.dataset.act), sign = b => b.dataset.act + '|' + b.textContent;
+  function watch() {
+    const now = performance.now(), here = new Set();
+    for (const b of document.querySelectorAll('[data-act]')) if (commits(b) && b.getClientRects().length) { const k = sign(b); here.add(k); if (!since.has(k)) { const q = { t: now, first: now, shown: false }, on = () => { if (!q.shown) { q.shown = true; q.t = q.first = performance.now(); } }; since.set(k, q); requestAnimationFrame(() => requestAnimationFrame(on)); setTimeout(on, 1500); } }
+    for (const k of since.keys()) if (!here.has(k)) since.delete(k);
+  }
+  function tooSoon(b) {
+    if (!commits(b)) return false; watch(); const q = since.get(sign(b)), now = performance.now(); if (!q || (q.shown && now - q.t >= WAIT)) return false;
+    if (q.shown && now - q.first < 2000) q.t = now; return true;
+  }
+  new MutationObserver(watch).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'data-act'] });
 
   // ---- Panels
   // A sheet that has just opened ignores taps for half a second, so a tap meant for the map can't choose anything.
