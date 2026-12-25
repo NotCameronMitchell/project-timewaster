@@ -194,3 +194,6 @@ body.legend #bar,body.legend #sheet,body.legend #hint,body.busy #bar,body.busy #
 #scene.find .art{height:clamp(148px,28vh,270px)}
 @media (max-height:500px) and (orientation:landscape){#scene.find .card{display:flex;flex-direction:row;align-items:stretch;width:min(96vw,800px);max-width:none} #scene.find .art{flex:0 0 46%;height:auto;min-height:0} #scene.find .in{flex:1;min-width:0;overflow-y:auto}}
 #scene.find .art .pic{height:100%}
+
+.city .pp{gap:3px} .city .pp .ic{width:15px;height:15px} .city .mk small{font-size:13px;font-weight:500} #hint .ic{width:18px;height:18px;vertical-align:-3px}
+.best .row{padding-right:12px}

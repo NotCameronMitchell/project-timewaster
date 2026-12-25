@@ -26,6 +26,7 @@
     sleep: 'M3 3H14V6L8 13H14V16H3V13L9 6H3ZM15 12H22V14L18 19H22V22H15V20L19 15H15Z',
     skip: 'M2 4L10 12L2 20ZM10 4L18 12L10 20ZM18 4H22V20H18Z',
     salvage: 'M2 9L9 2L12 5L8 9L15 16L19 12L22 15L15 22L12 19L5 12ZM15 3L21 9L18 12L12 6Z',
+    people: 'M12 3A4 4 0 1 1 12 11A4 4 0 1 1 12 3ZM4 21V17L8 13H16L20 17V21Z',
     city: 'M2 22V11H4V9H6V11H8V9H9V4L12 1L15 4V9H16V11H18V9H20V11H22V22H14V17L12 15L10 17V22Z',
     buy: 'M4 7H20L22 22H2ZM8 7V4L10 2H14L16 4V7H14V4H10V7ZM12 10L8 14L12 19L16 14Z',
     lock: 'M6 10V6L9 2H15L18 6V10H20V22H4V10ZM9 10H15V7L13.5 5H10.5L9 7ZM11 14V18H13V14Z',
@@ -166,10 +167,10 @@
       let b = banners.get(t.id);
       if (!b) { b = { el: document.createElement('button') }; b.el.dataset.act = 'city:' + t.id; $('labels').appendChild(b.el); banners.set(t.id, b); }
       b.i = t.i;
-      const html = `<span class="e">${ic(t.people)}</span><span class="nm${t.name.length > 13 && t.name.includes(' ') ? ' long' : ''}">${esc(t.name)}</span><span class="pp">${t.pop}</span>` +
-        (t.mine ? `<span class="mk">${t.making ? ic(t.making) + t.turns : ic('work')}</span>` : '') + (t.hurt < 1 ? `<span class="hurt"><i style="width:${t.hurt * 100}%"></i></span>` : '');
+      const html = `<span class="e">${ic(t.people)}</span><span class="nm${t.name.length > 13 && t.name.includes(' ') ? ' long' : ''}">${esc(t.name)}</span><span class="pp">${ic('people')}${t.pop}</span>` +
+        (t.mine ? `<span class="mk">${t.making ? ic(t.making) + (t.turns ? `<span>${t.turns}<small> ${+t.turns === 1 ? 'turn' : 'turns'}</small></span>` : '') : ic('work')}</span>` : '') + (t.hurt < 1 ? `<span class="hurt"><i style="width:${t.hurt * 100}%"></i></span>` : '');
       if (b.html !== html) { b.el.innerHTML = b.html = html; b.w = 0; }
-      b.el.setAttribute('aria-label', `Open ${t.name}`);
+      b.el.setAttribute('aria-label', `Open ${t.name}. ${t.pop} people${t.making && t.turns ? `. Finishes in ${t.turns} turns` : ''}`);
       b.el.style.setProperty('--p', COLOR[t.people]);
       b.base = `city${LIGHT[t.people] ? ' dark' : ''}${t.mine && !t.making ? ' idle' : ''}`;
       b.cls = '';

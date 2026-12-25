@@ -22,6 +22,7 @@
   let comer = null;           // the unit that was selected when a city was opened, so it can still be sent there
   let auto = false;           // turns are being run on
   let moveTo = null;          // a stranded city choosing its new shore: {town, sites}
+  let framing = 0;
   let undo = null, skipped = new Set(), legend = false, setup = null, firstGame = !store.get(SEEN);
   let hints = new Set((store.get(SEEN) || {}).done || []), hintNow = null, hintsOff = !!(store.get(SEEN) || {}).off;
 
@@ -106,7 +107,7 @@
     for (let k = 0; k < see.length; k++) if (see[k]) { const q = View.project(k); if (!q || !isFinite(q.x) || !isFinite(q.y)) continue; if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }
     if (x0 > x1) return;
     const want = (lo, hi, a, b) => hi - lo <= b - a ? (a + b - lo - hi) / 2 : hi < b ? b - hi : lo > a ? a - lo : 0, keep = (d, at, a, b) => a > b ? 0 : Math.max(a - at, Math.min(b - at, d)), t = View.project(i);
-    const dx = keep(want(x0 - 30, x1 + 30, v.l, v.r), t.x, v.l + mx, v.r - mx), edge = View.project((S.H - 1) * S.W + i % S.W).y + 24, low = edge < v.b && edge - y1 < 90 ? v.b - edge : null, dy = keep(low != null ? low : want(y0 - 24, y1 + 24, top, v.b), t.y, top + my, v.b - my);
+    const dx = keep(want(x0 - 30, x1 + 30, v.l, v.r), t.x, v.l + mx, v.r - mx), edge = View.project((S.H - 1) * S.W + i % S.W).y + 24, low = edge < v.b && edge - y1 < 90 ? v.b - edge : null, dy = keep(low != null ? low : (S.turn <= 6 ? v.b - y1 - 6 : want(y0 - 24, y1 + 24, top, v.b)), t.y, top + my, v.b - my);
     if (Math.abs(dx) + Math.abs(dy) > 2) View.pan(dx, dy);
   }
   // Drags stop a little way past the land you know, so you can't get lost in cloud.
@@ -185,32 +186,58 @@
   function record() { hist.push({ t: S.turn, v: standing().sort((a, b) => a.p - b.p).map(s => s.total) }); }
   const standing = () => Core.standing(S).slice();
 
+  // ---- Nothing is offered unless the rules would accept it now, and nothing is offered again after it failed this turn
+  let tried = new Map(), ideas = new Map(), failed = new Set();
+  const keyOf = a => `${S.turn}|${JSON.stringify(a)}`;
+  const whyNot = a => { const k = keyOf(a); if (failed.has(k)) return 'That did not work.'; if (!tried.has(k)) { let q; try { const r0 = Core.act(JSON.parse(JSON.stringify(S)), a); q = r0 && r0.ok ? '' : (r0 && r0.why) || 'That is not possible now.'; } catch (x) { q = 'That is not possible now.'; } tried.set(k, q); } return tried.get(k); };
+  const can = a => !whyNot(a);
+  const fresh = () => { tried = new Map(); ideas = new Map(); };
+  // Settling and scouting stop paying in the last turns.
+  const closing = () => S.turn >= D.turns - 2;
+  const foesNear = (i, n) => S.units.some(x => (you().war || []).includes(x.owner) && seen(x.i) === 2 && Core.dist(x.i, i) <= n);
+  const ideaFor = q => { if (!ideas.has(q.id)) ideas.set(q.id, suggest(q)); return ideas.get(q.id); };
+  // A unit asks for orders only when it has something worth doing.
+  function idle(q) {
+    const civil = canFound(q), scout = info(q, S.you).scout;
+    if ((civil || scout) && closing() && S.towns.some(t => t.owner === S.you)) return true;
+    if (civil && can({ type: 'found', unit: q.id })) return false;
+    const g = ideaFor(q); return g ? !!g.chore : !q.beached;
+  }
+  // Units with nothing to do rest by themselves, so quiet turns can run on.
+  function settleDown() { fresh(); for (const q of S.units.filter(q => q.owner === S.you && !q.asleep && q.order == null && !exploring(q.id))) if (idle(q)) Core.act(S, { type: 'sleep', unit: q.id }); fresh(); }
+
   // ---- What the big button does
   // The opening brings in one new thing a turn: city, then research, then an ambition, then discoveries.
   const FROM = { study: 2, ambition: 3, event: 4 };
   function todos() {
     const at = S.event && S.event.i, there = Number.isInteger(at) && S.units.some(u => u.owner === S.you && Core.dist(u.i, at) <= 1);
-    const list = (Core.todo(S) || []).filter(t => !(t.type === 'unit' && (skipped.has(t.id) || exploring(t.id))) && !(S.turn < (FROM[t.type] || 0) && !(t.type === 'event' && there && S.turn > 1)));
+    const list = (Core.todo(S) || []).filter(t => !(t.type === 'unit' && (skipped.has(t.id) || exploring(t.id) || !unit(t.id) || idle(unit(t.id))))
+      && !stuck.has(t.type + t.id) && !(S.turn < (FROM[t.type] || 0) && !(t.type === 'event' && there && S.turn > 1)));
     // Units come nearest first from wherever you last were, so one area is finished before the next.
     const from = around >= 0 ? around : homeOf(you()), far = t => Core.dist(unit(t.id).i, from) - (/attack/.test(t.text) ? 2 : 0);
     const us = list.filter(t => t.type === 'unit' && unit(t.id)).sort((a, b) => far(a) - far(b) || a.id - b.id); let k = 0;
-    return list.map(t => t.type === 'unit' ? us[k++] || t : t);
+    const out = list.map(t => t.type === 'unit' ? us[k++] || t : t), b = out.every(t => t.type === 'end') && goodBuy();
+    return b ? [{ type: 'spend', id: 0, text: b.text }].concat(out) : out;
   }
-  let around = -1;
+  let around = -1, stuck = new Set();
+  const goodAgain = () => you().salt >= 150 && Core.bestBuys(S).some(b => b.ok);
+  // A pile of gold is a chance: every few turns, the best thing it can buy.
+  function goodBuy() { return you().salt >= 150 && !(S.turn < (S.spendFrom || 0)) && Core.bestBuys ? Core.bestBuys(S).find(b => b.ok && can(b.action)) : null; }
   function nextTodo() { return todos()[0] || { type: 'end', text: 'End turn' }; }
   function mainAction() {
     if (S.over) return { text: 'See the results', cls: 'sun', icon: 'power', run: gameOver };
     if (pending) return pending.kind === 'attack' ? { text: 'Attack', cls: 'coral', icon: 'sword', run: confirm } : { text: pending.settle ? 'Send the settlers' : 'Move here', cls: 'sun', icon: 'move', run: confirm };
     const n = nextTodo();
     if (n.type === 'event') return { text: 'See the discovery', cls: 'sun', icon: 'find', run: eventView };
+    if (n.type === 'spend') return { text: 'Spend your gold', cls: 'sun', icon: 'salt', run: () => doTodo(n) };
     if (n.type === 'ambition') return { text: 'Choose an ambition', cls: 'sun', icon: 'goal', run: goals };
     if (n.type === 'start') return { text: `Choose how ${town(n.id).name} begins`, cls: 'sun', icon: 'city', run: () => doTodo(n) };
     if (n.type === 'end' && quiet()) return { text: 'Run turns until something happens', cls: 'coral', icon: 'skip', run: runOn };
     if (sel && sel.type === 'unit' && n.type !== 'answer') {
       const u = unit(sel.id), needs = u && todos().some(t => t.type === 'unit' && t.id === u.id);
       if (needs) {
-        if (canFound(u)) { const s = Core.siteScore(S, S.you, u.i); if (s && s.ok) return { text: S.towns.some(t => t.owner === S.you) ? 'Found a city here' : 'Found your first city', cls: 'sun', icon: 'city', run: () => act({ type: 'found', unit: u.id }) }; }
-        const g = suggest(u); if (g) return g;
+        if (canFound(u)) { const s = Core.siteScore(S, S.you, u.i); if (s && s.ok && can({ type: 'found', unit: u.id })) return { text: S.towns.some(t => t.owner === S.you) ? 'Found a city here' : 'Found your first city', cls: 'sun', icon: 'city', run: () => act({ type: 'found', unit: u.id }) }; }
+        const g = ideaFor(u); if (g) return g;
         return { text: `Skip ${unitName(u)}`, cls: 'wait', icon: 'skip', run: () => skip(u.id) };
       }
     }
@@ -220,6 +247,7 @@
   function doTodo(n) {
     if (n.type === 'end') return quiet() ? runOn() : endTurn();
     if (n.type === 'event') return eventView();
+    if (n.type === 'spend') { S.spendFrom = S.turn + 4; sel = null; refresh(); return treasury(); }
     if (n.type === 'ambition') return goals();
     if (n.type === 'start') { select({ type: 'town', id: n.id }); return startPanel(n.id); }
     if (n.type === 'study') return research();
@@ -262,13 +290,13 @@
   }
   let sights = [];
   async function exploreAll() {
-    const out = []; sights = []; for (const id of (S.explore || []).slice()) { const u = unit(id), i = u ? u.i : -1, why = await exploreStep(id, false); if (why) out.push({ w: 7, t: why, i: unit(id) ? unit(id).i : i, icon: 'move', stop: !/resting/.test(why) }); }
+    const out = []; sights = []; for (const id of closing() ? [] : (S.explore || []).slice()) { const u = unit(id), i = u ? u.i : -1, why = await exploreStep(id, false); if (why) out.push({ w: 7, t: why, i: unit(id) ? unit(id).i : i, icon: 'move', stop: !/resting/.test(why) }); }
     alarms(out); if (out.length || sights.length) refresh(); save(); return out.concat(sights);
   }
   // Resting units are left alone until an enemy comes close, and then asked only once.
   function alarms(out) {
     const foes = S.units.filter(x => (you().war || []).includes(x.owner) && seen(x.i) === 2), was = new Set(S.alarm || []), now = [];
-    for (const u of S.units) if (u.owner === S.you) { const f = foes.find(x => Core.dist(x.i, u.i) <= 2); if (!f) continue; now.push(u.id); if (u.asleep && !was.has(u.id) && !info(u, S.you).civil) { Core.act(S, { type: 'wake', unit: u.id }); out.push({ w: 7, t: `An enemy is close to your ${unitName(u)}`, i: u.i, icon: 'warn', stop: true }); } }
+    for (const u of S.units) if (u.owner === S.you) { const f = foes.find(x => Core.dist(x.i, u.i) <= 3); if (!f) continue; now.push(u.id); if (u.asleep && !was.has(u.id) && !info(u, S.you).civil) { Core.act(S, { type: 'wake', unit: u.id }); out.push({ w: 7, t: `An enemy is close to your ${unitName(u)}`, i: u.i, icon: 'warn', stop: true }); } }
     S.alarm = now;
   }
   async function explore(id) {
@@ -277,26 +305,33 @@
   }
   // The most useful thing this unit could do now. Skip is only offered when there is nothing better.
   function suggest(u) {
-    const K = info(u, S.you), sun = (text, icon, run, cls) => ({ text, cls: cls || 'sun', icon, run, idea: true });
+    const K = info(u, S.you), sun = (text, icon, run, chore) => ({ text, cls: 'sun', icon, run, idea: true, chore }), rest = text => sun(text, 'sleep', () => DO.sleep(u.id), true);
     if (u.beached) return null;
     if (canFound(u)) {
       if (sitesFor(u).some(q => q.i !== u.i)) return sun('Go to a good site', 'city', () => showSite(u));
-      const to = exploreTo(u); return to >= 0 ? sun('Look for land', 'move', () => act({ type: 'move', unit: u.id, to })) : null;
+      const to = exploreTo(u); return to >= 0 && can({ type: 'move', unit: u.id, to }) ? sun('Look for land', 'move', () => act({ type: 'move', unit: u.id, to })) : null;
     }
     const hit = Core.targets(S, u.id).map(i => [i, Core.preview(S, u.id, i)]).filter(x => x[1] && !x[1].dies).sort((a, b) => (b[1].kills ? 9 : 0) + b[1].deal - b[1].take - ((a[1].kills ? 9 : 0) + a[1].deal - a[1].take))[0];
-    if (hit && (hit[1].kills || hit[1].deal >= hit[1].take)) return sun('See the attack', 'sword', () => { pending = { kind: 'attack', to: hit[0], path: [u.i, hit[0]], preview: hit[1] }; refresh(); });
-    const reach = Object.keys(Core.reach(S, u.id)).map(Number), loot = reach.find(i => S.tiles[i].find && seen(i) && !Core.isSea(S, i) && ['ruin', 'wreck'].includes(S.tiles[i].find));
+    if (hit && can({ type: 'attack', unit: u.id, to: hit[0] }) && (hit[1].kills || hit[1].deal >= hit[1].take)) return sun('See the attack', 'sword', () => { pending = { kind: 'attack', to: hit[0], path: [u.i, hit[0]], preview: hit[1] }; refresh(); });
+    const reach = Object.keys(Core.reach(S, u.id)).map(Number), loot = reach.find(i => S.tiles[i].find && seen(i) && !Core.isSea(S, i) && ['ruin', 'wreck'].includes(S.tiles[i].find) && can({ type: 'move', unit: u.id, to: i }));
     if (loot != null) return sun(S.tiles[loot].find === 'ruin' ? 'Search the ruins' : 'Search the wreck', 'find', () => act({ type: 'move', unit: u.id, to: loot }));
-    if (K.scout) return exploreTo(u) >= 0 ? sun('Explore', 'move', () => explore(u.id)) : sun('Rest here', 'sleep', () => DO.sleep(u.id));
-    if (u.hp < 6) return sun('Rest and recover', 'sleep', () => DO.sleep(u.id));
-    const at = S.towns.find(t => t.i === u.i && t.owner === S.you); if (at) return sun(`Guard ${at.name}`, 'shield', () => DO.sleep(u.id));
-    const bare = S.towns.filter(t => t.owner === S.you && !unitAt(t.i) && (Core.path(S, u.id, t.i) || []).length).sort((a, b) => Core.dist(a.i, u.i) - Core.dist(b.i, u.i))[0];
+    if (K.scout) { const to = exploreTo(u); return to >= 0 && can({ type: 'move', unit: u.id, to }) ? sun('Explore', 'move', () => explore(u.id)) : rest('Rest here'); }
+    if (u.hp < 6) return rest('Rest and recover');
+    // Guarding is only worth asking about while an enemy is near the city.
+    const at = S.towns.find(t => t.i === u.i && t.owner === S.you); if (at) return rest(`Guard ${at.name}`);
+    const bare = S.towns.filter(t => t.owner === S.you && !unitAt(t.i) && foesNear(t.i, 4) && Core.dist(t.i, u.i) <= 8 && can({ type: 'move', unit: u.id, to: t.i })).sort((a, b) => Core.dist(a.i, u.i) - Core.dist(b.i, u.i))[0];
     if (bare) return sun(`Go and guard ${bare.name}`, 'shield', () => act({ type: 'move', unit: u.id, to: bare.i }));
-    return sun('Hold here', 'shield', () => DO.sleep(u.id));
+    return rest('Hold here');
   }
-  function skip(id) { skipped.add(id); sel = null; Sound.play('tap'); refresh(); advance(); }
+  function skip(id) { skipped.add(id); const q = unit(id); if (q && (q.beached || canFound(q))) Core.act(S, { type: 'sleep', unit: id }); sel = null; Sound.play('tap'); refresh(); advance(); }
   // Hand the thumb the next unit without being asked, so the big button always acts at once.
+  // In the first turns little is known, so the land sits low on the screen and cloud stays at the top.
+  function frameLand() {
+    clearTimeout(framing); if (S.turn > 6) return;
+    framing = setTimeout(() => { if (!playing || busy || S.turn > 6 || panelOpen() || legend || moveTo || !$('scene').hidden || (sel && sel.type === 'town')) return; focus(sel && sel.type === 'unit' && unit(sel.id) ? unit(sel.id).i : homeOf(you()), innerWidth < innerHeight ? 1.5 : 1.1); }, 320);
+  }
   function advance() {
+    frameLand();
     if (!playing || busy || S.over || panelOpen() || legend || moveTo || !$('scene').hidden) return;
     if (sel) return;
     const n = nextTodo(); if (n.type === 'unit' && unit(n.id)) select({ type: 'unit', id: n.id }, true);
@@ -348,7 +383,8 @@
   // ---- Acting
   function run(action) {
     const r = Core.act(S, action);
-    if (!r || !r.ok) { Sound.play('no'); say((r && r.why) || 'That is not possible now.'); return null; }
+    if (!r || !r.ok) { Sound.play('no'); say((r && r.why) || 'That is not possible now.'); failed.add(keyOf(action)); ideas = new Map(); return null; }
+    fresh();
     return r.events || [];
   }
   const NOISE = { attack: 'fight', found: 'found', built: 'build', capture: 'war', fort: 'build', war: 'war', study: 'study', offer: 'offer', deal: 'offer', find: 'study' };
@@ -357,7 +393,7 @@
     if (busy) return;
     const snap = action.type === 'move' ? JSON.stringify(S) : null, before = snap && you().seen.slice(), foes = snap && rivalsInSight(), u = action.unit != null && unit(action.unit);
     const ev = run(action);
-    if (!ev) return refresh();
+    if (!ev) { pending = null; refresh(); return false; }
     if (action.unit != null) stopExploring(action.unit);
     pending = null; clearHint();
     const quiet = snap && ev.every(e => e.type === 'move') && you().seen.every((v, i) => (v > 0) === (before[i] > 0)) && rivalsInSight() === foes;
@@ -387,7 +423,12 @@
     if (ev.some(e => e.type === 'war')) await warScene(ev.find(e => e.type === 'war'));
     if (action.type === 'found') hint('make', 'Choose something for the city to make. Turns are shown for each.');
   }
-  function confirm() { const p = pending, id = sel.id; act({ type: p.kind, unit: id, to: p.to }); }
+  async function confirm() {
+    const p = pending, id = sel.id, ok = await act({ type: p.kind, unit: id, to: p.to }); if (ok !== false) return;
+    // A refused journey moves straight on to the next best site, and to the next unit when there is none.
+    const q = unit(id); if (p.settle && q && sitesFor(q).some(k => k.i !== q.i)) return showSite(q);
+    if (q && idle(q)) skip(id);
+  }
   function takeBack() {
     if (!undo) return;
     const id = undo.unit; S = JSON.parse(undo.snap); undo = null; pending = null; sel = { type: 'unit', id };
@@ -482,7 +523,7 @@
 
   async function endTurn() {
     if (busy || S.over) return;
-    undo = pending = null; sel = null; skipped = new Set(); clearHint(); clearNews();
+    undo = pending = null; sel = null; skipped = new Set(); stuck = new Set(); failed = new Set(); clearHint(); clearNews();
     if (!auto) Sound.play('turn');
     const W = JSON.parse(JSON.stringify(S)), ev = run({ type: 'endTurn' });
     if (!ev) return refresh();
@@ -500,6 +541,8 @@
     await cheer(ev);
     if (S.over) { auto = false; return gameOver(); }
     const seenBy = await exploreAll(); if (seenBy.some(n => n.stop)) auto = false; told = told.concat(seenBy);
+    if (cut >= 0) for (const q of S.units.filter(q => q.owner === S.you && q.asleep && canFound(q))) Core.act(S, { type: 'wake', unit: q.id });
+    settleDown(); refresh(); save();
     if (cut >= 0) { auto = false; return roundUp(ev); }
     morning(ev, told);
   }
@@ -518,12 +561,14 @@
   // The turn's news: a few lines, each one a way to where it happened.
   let news = [];
   function morning(ev, told) {
-    news = told.concat(gotGold() ? [{ w: 4, t: `${stock(you()).salt} gold to spend`, i: -1, icon: 'salt', act: 'treasury' }] : []).sort((a, b) => b.w - a.w);
+    news = told.concat(gotGold() && you().salt < 150 && S.turn % 4 === 0 ? [{ w: 4, t: `${stock(you()).salt} gold to spend`, i: -1, icon: 'salt', act: 'treasury' }] : []).sort((a, b) => b.w - a.w);
     if (news.some(n => n.icon === 'study')) Sound.play('study');
     drawNews();
-    const f = nextFall();
+    const f = nextFall(), busyTown = S.towns.find(t => t.owner === S.you && t.build);
+    if (busyTown && S.turn >= 2) hint('tags', `<b>City tags.</b> ${ic('people')} ${busyTown.pop} is how many people live there. ${ic(iconFor(busyTown.build.kind, busyTown.build.id))} shows what it is making, and how many turns are left.`);
     if (f && f - S.turn <= 5) hint('tide', `The sea falls soon. New land goes to the nearest city within ${D.tune.bareClaim} tiles and pays ${D.tune.bareGold} gold and ${D.tune.bareLore} knowledge a tile. Tap the tide gauge to see where.`);
     else if (S.turn === 8) hint('power', `The highest Power at turn ${D.turns} wins. Open Power to see what counts.`);
+    frameLand();
     const n = nextTodo();
     if (S.turn >= 5 && shoreCount() && shoreCount().total) hint('shore', 'Shoreline shows who will own the land when the sea falls. Your part is in your colour. Tap it to stake more.');
     if (n.type === 'unit' && unit(n.id)) { sel = { type: 'unit', id: n.id }; refresh(); focus(unit(n.id).i); }
@@ -782,6 +827,7 @@
   // ---- Drawing everything that depends on state
   function refresh() {
     if (!playing) return;
+    fresh();
     drawHud(); drawBar(); drawSheet(); drawMarks(); drawLabels(); drawSide();
     if (busy) return;
     $('hud').hidden = $('bar').hidden = false;
@@ -836,11 +882,11 @@
   // Good places to settle that these settlers can really reach, best first. Nearer ones win ties.
   let siteCache = {};
   function sitesFor(u) {
-    const key = [S.turn, u.id, u.i, S.towns.length, you().seen.reduce((n, v) => n + (v > 0), 0)].join(); if (siteCache.key === key) return siteCache.list;
+    const key = [S.turn, u.id, u.i, S.towns.length, you().seen.reduce((n, v) => n + (v > 0), 0), S.units.map(q => q.i).join('.'), failed.size].join(); if (siteCache.key === key) return siteCache.list;
     const out = [], keep = [];
     for (const i of Core.near(u.i, 11)) { if (!seen(i)) continue; const q = Core.siteScore(S, S.you, i); if (q && q.ok) out.push({ i, raw: q.score - Core.dist(i, u.i) * 1.2 }); }
     out.sort((a, b) => b.raw - a.raw);
-    for (const q of out) { if (keep.length >= 5) break; if (keep.every(k => Core.dist(k.i, q.i) > 1) && (q.i === u.i || (Core.path(S, u.id, q.i) || []).length)) keep.push(q); }
+    for (const q of out) { if (keep.length >= 5) break; if (keep.every(k => Core.dist(k.i, q.i) > 1) && (q.i === u.i ? can({ type: 'found', unit: u.id }) : (Core.path(S, u.id, q.i) || []).length && can({ type: 'move', unit: u.id, to: q.i }))) keep.push(q); }
     const top = keep.length ? Math.max(1, keep[0].raw) : 1, list = keep.map(k => ({ i: k.i, score: Math.max(0, k.raw / top) }));
     siteCache = { key, list }; return list;
   }
@@ -995,7 +1041,7 @@
   function treasury() {
     if (Core.bestBuys) {
       const inc = Core.income(S, S.you).salt, b = Core.bestBuys(S);
-      return panel({ title: 'Gold', body: `<p>You have <b>${stock(you()).salt} gold</b> and ${inc >= 0 ? `earn ${Math.round(inc)}` : `lose ${Math.round(-inc)}`} a turn.</p><h3 class="group">Best things to buy</h3>${b.length ? b.map((x, k) => `<button class="row" data-act="dobuy:${k}" ${x.ok ? '' : 'disabled'}>${plate({ stake: 'goal', buy: 'salt', offer: 'deal' }[x.action.type] || 'salt', null, 1)}<span class="t"><span class="n">${esc(x.text)}</span></span><span class="r">${x.cost}<small>gold</small></span></button>`).join('') : '<p class="mute">Nothing worth buying now.</p>'}` });
+      return panel({ title: 'Gold', body: `<p>You have <b>${stock(you()).salt} gold</b> and ${inc >= 0 ? `earn ${Math.round(inc)}` : `lose ${Math.round(-inc)}`} a turn.</p><h3 class="group">Best things to buy</h3>${b.length ? b.map((x, k) => (k === 0 && x.ok ? q => best1(q, 'The most for your gold this turn.') : q => q)(`<button class="row" data-act="dobuy:${k}" ${x.ok ? '' : 'disabled'}>${plate({ stake: 'goal', buy: 'salt', offer: 'deal' }[x.action.type] || 'salt', null, 1)}<span class="t"><span class="n">${esc(x.text)}</span></span><span class="r">${x.cost}<small>gold</small></span></button>`)).join('') : '<p class="mute">Nothing worth buying now.</p>'}`, foot: btn('Keep saving', 'close', 'plain wide') });
     }
     const inc = Core.income(S, S.you).salt, b = buys();
     panel({ title: 'Gold', body: `<p>You have <b>${stock(you()).salt} gold</b> and ${inc >= 0 ? `earn ${Math.round(inc)}` : `lose ${Math.round(-inc)}`} a turn.</p><h3 class="group">Best things to buy</h3>${b.length ? b.slice(0, 6).map(x => { const t = town(x.town), it = item(x.kind, x.id), short = x.cost > you().salt; return `<button class="row" data-act="buybest:${x.town}:${x.kind}:${x.id}" ${short ? 'disabled' : ''}>${plate(iconFor(x.kind, x.id), null, 1)}<span class="t"><span class="n">${esc(it.name)} in ${esc(t.name)}</span><span class="d">${esc(x.why || x.text || (x.saves ? `Ready next turn instead of in ${plural(x.saves, 'turn')}.` : it.blurb))}</span></span><span class="r">${x.cost}<small>gold</small></span></button>`; }).join('') : '<p class="mute">Nothing to buy yet. Choose something for a city to make, and it will be listed here.</p>'}` });
@@ -1046,10 +1092,11 @@
     const p = o.from, w = D.offers[o.type];
     Sound.play('offer');
     const L = Lead() && Lead().DATA[people(p)], ask = o.type === 'demand', said = spoken(p, o.type) || ASK[o.type] || spoken(p, ask ? 'cold' : moodOf(p)) || '';
-    const pick = (yes, icon, n, d) => `<button class="row" data-act="reply:${o.id}:${yes}">${plate(icon, null, 1)}<span class="t"><span class="n">${n}</span><span class="d">${esc(d)}</span></span></button>`;
+    const no = Core.replyBar ? Core.replyBar(S, o.id) : whyNot({ type: 'reply', offerId: o.id, yes: true }), cap = town(you().home) || S.towns.find(t => t.owner === S.you), have = { salt: `${you().salt} gold`, lore: `${Math.floor(you().craft.stock)} knowledge`, food: cap ? `${Math.floor(cap.food)} food` : '' }[o.ask], lack = no && have && !Core.replyBar ? `${no} You have ${have}.` : no;
+    const pick = (yes, icon, n, d) => `<button class="row" data-act="reply:${o.id}:${yes}" ${yes && no ? 'disabled' : ''}>${plate(icon, null, 1)}<span class="t"><span class="n">${n}</span><span class="d">${esc(d)}</span></span></button>`;
     panel({ title: `${ask ? 'A demand' : 'An offer'} from the ${esc(S.players[p].name)}`,
       body: `<div class="who tall">${face(p)}<div><b>${L ? esc(L.name) : esc(S.players[p].name)}</b><br><span class="mute">${MOOD(stanceOf(p))} toward you</span>${said ? `<p class="line">\u201c${esc(said)}\u201d</p>` : ''}</div></div><p><b>${esc(o.text || (w ? `${w.name}. ${w.blurb}` : ''))}</b></p>` +
-        pick(1, 'check', ask ? 'Agree to their terms' : `Accept${w ? ': ' + esc(w.name.toLowerCase()) : ''}`, ask ? 'It is settled at once.' : o.text ? 'These terms begin at once.' : w ? w.blurb : '') +
+        pick(1, no ? 'lock' : 'check', ask ? 'Agree to their terms' : `Accept${w ? ': ' + esc(w.name.toLowerCase()) : ''}`, no ? lack : ask ? 'It is settled at once.' : o.text ? 'These terms begin at once.' : w ? w.blurb : '') +
         pick(0, 'close', 'Refuse', ask ? 'They will remember it.' : 'Nothing changes between you.'),
       foot: btn('Look at the map first', 'close', 'plain wide'), onClose: refresh });
     if (Number.isInteger(o.i)) focus(o.i);
@@ -1182,7 +1229,7 @@
   }
   const DO = {
     stake(i) { act({ type: 'stake', to: +i }, () => { stakeView(+i); say('Claim staked.'); }); },
-    dobuy(k) { const b = Core.bestBuys(S)[+k]; closePanel(true); if (b) act(b.action, () => say('Done.')); },
+    dobuy(k) { const b = Core.bestBuys(S)[+k]; closePanel(true); if (b) act(b.action, () => { say(`${b.text}: done.`); fresh(); if (goodAgain()) treasury(); }); },
     goals, choose, ambition(id) { closePanel(true); act({ type: 'ambition', id }, () => { const g = goal(); if (g) say(`Your ambition: ${goalInfo(g).name}.`); }); }, begin(id, ch) { closePanel(true); act({ type: 'start', town: +id, choice: ch }); }, runon: runOn,
     city(id) { closePanel(true); if (moveTo || !town(+id)) return; Sound.play('tap'); select({ type: 'town', id: +id }); },
     pickunit(id) { closePanel(true); if (unit(+id)) select({ type: 'unit', id: +id }); },
@@ -1194,7 +1241,12 @@
     buybest(t, kind, id) { closePanel(true); const T = town(+t); if (!(T.build && T.build.kind === kind && T.build.id === id)) { const r = Core.act(S, { type: 'build', town: +t, kind, id }); if (!r.ok) return say(r.why); } act({ type: 'buy', town: +t }, () => say(`Bought. ${T.name} finishes it next turn.`)); },
     greet(p, how) { const f = answered; answered = null; closePanel(true); const end = () => { if (f) f(); refresh(); }; if (how === 'trade') { act({ type: 'offer', to: +p, kind: 'trade' }).then(end); } else { end(); if (how === 'hello') rivals(); else setTimeout(advance, 0); } },
     shorepick(i) { previewShore(+i); },
-    main() { clearHint(); mainAction().run(); },
+    // If a press changes nothing at all, that offer is dropped for the turn.
+    async main() {
+      clearHint(); if (busy) return; const m = mainAction(), n = nextTodo(), look = () => JSON.stringify([S, sel, pending, $('panel').hidden, $('scene').hidden, legend, !!moveTo]), was = look();
+      await m.run(); if (busy || S.over || n.type === 'end' || mainAction().text !== m.text || look() !== was) return;
+      if (sel && sel.type === 'unit') return skip(sel.id); stuck.add(n.type + n.id); refresh();
+    },
     continue() { const s = loadSave(); if (!s) return title(); try { S = s.state; hist = s.hist || []; skipped = new Set(s.skipped || []); enter(s.cam || View.camera()); } catch (e) { console.error(e); store.del(SAVE); title(); say('That save could not be opened. Start a new game.', 5000); } },
     new: newGame, start, help, menu, power, rivals, research, offers,
     pickpeople(p) { keepSeed(); setup.people = p; repaintSetup(); }, picklevel(l) { keepSeed(); setup.level = l; repaintSetup(); },
