@@ -110,6 +110,7 @@
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     const [name, ...args] = b.dataset.act.split(':');
+    if (name === 'more') { const on = b.parentNode.classList.toggle('open'); b.setAttribute('aria-expanded', on); return; }
     onAct(name, args, b);
   });
 

@@ -68,12 +68,13 @@
   const outdated = () => { try { return !loadSave() && !!(localStorage.getItem(OLD_SAVE) || localStorage.getItem(SAVE)); } catch (e) { return false; } };
   // The part of the screen the world really has: under the strip, above whatever sheet is open.
   function openView() {
-    const wide = innerWidth >= 720, st = ($('hud').hidden ? 0 : $('hud').getBoundingClientRect().bottom), rect = e => e.hidden ? null : e.getBoundingClientRect();
+    const wide = innerWidth >= 720, st = ($('hud').hidden ? 0 : $('hud').getBoundingClientRect().bottom), rect = e => { if (e.hidden) return null; const q = e.getBoundingClientRect(); return q.width && q.height ? q : null; };
     const sh = rect($('sheet')) || rect($('legend')), bar = rect($('bar')) || rect($('busy'));
-    let b = bar ? bar.top : innerHeight, rgt = innerWidth;
-    if (sh && sh.width) { if (wide && sh.left > innerWidth * 0.4) rgt = sh.left; else b = Math.min(b, sh.top); }
+    let b = bar ? bar.top : innerHeight, rgt = innerWidth, lft = 0;
+    if (sh && sh.width) { if (wide && sh.left > innerWidth * 0.4) rgt = sh.left; else if (wide && sh.right < innerWidth * 0.6) lft = sh.right; else b = Math.min(b, sh.top); }
+    const card = $('scene').className === 'find' && !$('scene').hidden && $('scene').firstElementChild; if (card) { const k = card.getBoundingClientRect(); if (wide && k.left > innerWidth * 0.4) rgt = k.left; else b = innerHeight - card.offsetHeight - 8; }
     const top = rect($('news')) || rect($('hint'));
-    return { l: 0, t: st + 4, r: rgt, b: b - 4, mini: $('side').hidden ? null : $('side').getBoundingClientRect(), notes: top && top.height ? top : null };
+    return { l: lft, t: st + 4, r: rgt, b: b - 4, mini: $('side').hidden ? null : $('side').getBoundingClientRect(), notes: top && top.height ? top : null };
   }
   // Leave the camera alone when the tile is already comfortably in view; otherwise glide. Never jump in play.
   let glide = 0;
@@ -82,15 +83,31 @@
     if (!Number.isInteger(i) || i < 0) return Promise.resolve();
     cancelAnimationFrame(glide);
     const v = playing && !document.body.classList.contains('spectacle') ? openView() : { l: 0, t: 0, r: innerWidth, b: innerHeight }, p = View.project(i);
-    const mx = Math.min(70, (v.r - v.l) * 0.18), my = Math.min(70, (v.b - v.t) * 0.2), tt = Math.max(v.t, v.notes ? v.notes.bottom : 0);
+    const mx = Math.min(70, (v.r - v.l) * 0.18), my = Math.min(70, (v.b - v.t) * 0.2), tt = Math.max(v.t, v.notes && innerWidth < 720 ? v.notes.bottom : 0);
     if (zoom == null && p.x > v.l + mx && p.x < v.r - mx && p.y > tt + my * 0.7 && p.y < v.b - my && p.scale > 0.7) return Promise.resolve();
     const from = View.camera(), D0 = calm.matches ? 0 : ms == null ? 480 : ms;
-    View.focus(i, { zoom: zoom || (p.scale < 0.75 ? 1.05 : undefined), ms: 0 });
-    const q = View.project(i); View.pan((v.l + v.r) / 2 - q.x, (tt + v.b) / 2 + 8 - q.y);
+    // The map can't pan past its rim, so step closer if the target would still be under a panel.
+    let z = zoom || (p.scale < 0.75 ? 1.05 : undefined);
+    for (let n = 0; n < 5; n++) {
+      View.focus(i, { zoom: z, ms: 0 });
+      let q = View.project(i); View.pan((v.l + v.r) / 2 - q.x, (tt + v.b) / 2 + 8 - q.y);
+      fillWithLand(v, tt, i, mx, my); q = View.project(i);
+      if (q.x > v.l + 30 && q.x < v.r - 30 && q.y > tt + 20 && q.y < v.b - 30) break;
+      z = q.scale * 1.3;
+    }
     if (!D0) return Promise.resolve();
     const to = View.camera(), t0 = performance.now(), mix = (a, b, e) => a + (b - a) * e;
     View.setCamera(from);
     return new Promise(done => { const step = now => { const t = Math.max(0, Math.min(1, (now - t0) / D0)), e = t * t * (3 - 2 * t); View.setCamera({ x: mix(from.x, to.x, e), z: mix(from.z, to.z, e), span: mix(from.span, to.span, e) }); if (t < 1) glide = requestAnimationFrame(step); else done(); }; glide = requestAnimationFrame(step); setTimeout(done, D0 + 400); });
+  }
+  // Shift the view so known land fills the clear area, not cloud or table, while the target stays comfortably inside.
+  function fillWithLand(v, top, i, mx, my) {
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const see = you().seen;
+    for (let k = 0; k < see.length; k++) if (see[k]) { const q = View.project(k); if (!q || !isFinite(q.x) || !isFinite(q.y)) continue; if (q.x < x0) x0 = q.x; if (q.x > x1) x1 = q.x; if (q.y < y0) y0 = q.y; if (q.y > y1) y1 = q.y; }
+    if (x0 > x1) return;
+    const want = (lo, hi, a, b) => hi - lo <= b - a ? (a + b - lo - hi) / 2 : hi < b ? b - hi : lo > a ? a - lo : 0, keep = (d, at, a, b) => a > b ? 0 : Math.max(a - at, Math.min(b - at, d)), t = View.project(i);
+    const dx = keep(want(x0 - 30, x1 + 30, v.l, v.r), t.x, v.l + mx, v.r - mx), edge = View.project((S.H - 1) * S.W + i % S.W).y + 24, low = edge < v.b && edge - y1 < 90 ? v.b - edge : null, dy = keep(low != null ? low : want(y0 - 24, y1 + 24, top, v.b), t.y, top + my, v.b - my);
+    if (Math.abs(dx) + Math.abs(dy) > 2) View.pan(dx, dy);
   }
   // Drags stop a little way past the land you know, so you can't get lost in cloud.
   const worldWide = c => c.span * innerWidth / innerHeight * 0.95;   // how much world the screen is wide
@@ -162,6 +179,7 @@
     readyLeaders();
     refresh();
     advance();
+    if (cam && !sel) focus(homeOf(you()), null, 0);
     if (!cam) hint('start', `You lead the ${you().name}. Your settlers are ready. The yellow button always does the next thing.`);
   }
   function record() { hist.push({ t: S.turn, v: standing().sort((a, b) => a.p - b.p).map(s => s.total) }); }
@@ -500,12 +518,60 @@
   const plus = n => (n >= 0 ? '+' : '\u2212') + Math.abs(Math.round(n));
   // ---- Discoveries
   const bill = v => !v ? '' : typeof v === 'string' ? esc(v) : Object.keys(v).filter(k => v[k]).map(k => { const m = { salt: ['salt', 'gold'], gold: ['salt', 'gold'], food: ['food', 'food'], work: ['work', 'industry'], lore: ['lore', 'knowledge'], pop: ['pop', 'citizens'] }[k]; return m ? `<span class="y-${m[0]}">${ic(m[0])}${typeof v[k] === 'number' ? plus(v[k]) : esc(v[k])} ${m[1]}</span>` : ''; }).join(' ');
+  // ---- Discovery pictures, one for each, on a 240 by 90 strip with the ground at 70.
+  const Q = { K: '#10343a', S: '#e9eee6', G: '#ffc23d', C: '#c8432b', E: '#1c8a90', D: '#9fb0a6', L: '#5f8c48', B: '#8a5a34', W: '#fff' };
+  const pt = (f, d, x) => `<path fill="${Q[f] || f}" d="${d}" ${x || ''}/>`, ln = (f, w, d) => `<path fill="none" stroke="${Q[f] || f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`, dot = (f, x, y, q) => `<circle fill="${Q[f] || f}" cx="${x}" cy="${y}" r="${q}"/>`, box = (f, x, y, w, h) => `<rect fill="${Q[f] || f}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+  const man = (x, y, f, h = 22) => dot('K', x, y - h, h * .17) + pt(f, `M${x - h * .2} ${y}L${x - h * .16} ${y - h * .76}H${x + h * .16}L${x + h * .2} ${y}Z`);
+  const tree = (x, y, z) => box('B', x - 1.5, y - z * .5, 3, z * .5) + dot('L', x, y - z * .8, z * .42);
+  const jar = (x, y, z, f) => pt(f || 'C', `M${x - z * .25} ${y}Q${x - z * .7} ${y - z * .6} ${x - z * .2} ${y - z}H${x + z * .2}Q${x + z * .7} ${y - z * .6} ${x + z * .25} ${y}Z`) + box('K', x - z * .26, y - z * 1.1, z * .52, z * .14);
+  const wave = (y, f) => ln(f || 'S', 2, `M8 ${y}q8 -5 16 0t16 0M92 ${y + 5}q8 -5 16 0t16 0M176 ${y}q8 -5 16 0t16 0`);
+  const hullShape = (x, y, z, f) => pt(f || 'B', `M${x - z} ${y - z * .4}H${x + z}L${x + z * .7} ${y}H${x - z * .7}Z`);
+  const house = (x, y, z, f) => box(f || 'S', x - z / 2, y - z * .6, z, z * .6) + pt('C', `M${x - z * .62} ${y - z * .6}L${x} ${y - z}L${x + z * .62} ${y - z * .6}Z`);
+  const PIC = {
+    survivors: () => pt('D', 'M60 70L112 26L150 70Z') + ln('S', 5, 'M112 26q-10 -8 0 -14t2 -10') + [92, 106, 122].map(x => man(x, 74, 'C')).join('') + pt('G', 'M136 74L142 60L148 74Z'),
+    seedstore: () => jar(88, 74, 30) + jar(120, 74, 38, 'B') + jar(154, 74, 30) + ln('L', 4, 'M120 30V16M120 24q-10 -2 -12 -10M120 22q10 -2 12 -10'),
+    oldwall: () => [0, 1, 2].map(j => [0, 1, 2, 3, 4, 5, 6].map(i => i > 6 - j && j ? '' : box(j % 2 ? 'D' : 'S', 46 + i * 21 + (j % 2) * 9, 62 - j * 13, 19, 11)).join('')).join('') + ln('L', 3, 'M54 72V60M60 72V63M170 72V58M178 72V62'),
+    lowtide: () => pt('B', 'M0 62Q120 50 240 66V90H0Z') + wave(50) + pt('C', 'M120 78L124 69L134 69L126 63L129 54L120 60L111 54L114 63L106 69L116 69Z') + dot('S', 164, 76, 4) + dot('S', 74, 74, 5),
+    pilot: () => wave(80) + hullShape(118, 74, 38) + man(112, 62, 'S', 34) + ln('K', 3, 'M124 40L146 76') + dot('G', 190, 26, 11),
+    twohills: () => pt('L', 'M10 72Q66 0 122 72Z') + pt('G', 'M112 72Q172 16 232 72Z') + house(66, 38, 18) + house(172, 45, 18),
+    coldspring: () => pt('D', 'M70 74L94 34L122 24L150 40L170 74Z') + pt('W', 'M112 44Q124 50 120 60T132 78H104Q112 62 112 44Z') + ln('E', 3, 'M92 80H148'),
+    archiveroom: () => box('D', 56, 18, 128, 4) + box('D', 56, 46, 128, 4) + [0, 1, 2, 3, 4, 5].map(i => box(i % 3 ? 'S' : 'G', 62 + i * 20, 25, 14, 21) + box(i % 2 ? 'S' : 'C', 62 + i * 20, 53, 14, 20)).join('') + ln('K', 1.5, 'M65 30H73M65 35H73M85 58H93M85 63H93M125 30H133M125 35H133'),
+    mosaic: () => [0, 1, 2, 3].map(j => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => box((i * j + i) % 4 === 0 ? 'G' : (i + j) % 3 ? 'E' : 'S', 60 + i * 12, 22 + j * 13, 10.5, 11.5)).join('')).join('') + ln('C', 3, 'M66 66L98 44L132 54L172 28'),
+    cistern: () => [62, 98, 134, 170].map(x => box('S', x, 20, 10, 48)).join('') + ln('S', 6, 'M67 22q18 -16 36 0q18 -16 36 0q18 -16 36 0') + box('E', 48, 60, 146, 20) + ln('W', 2, 'M60 68H90M120 73H160'),
+    names: () => pt('S', 'M66 78V20L120 8L174 20V78Z') + [28, 37, 46, 55, 64].map((y, i) => ln('K', 2.4, `M78 ${y}H${96 + i * 3}M${104 + i * 3} ${y}H${140 - i * 4}M${148 - i * 4} ${y}H162`)).join(''),
+    workshopruin: () => box('B', 60, 54, 120, 8) + box('B', 68, 62, 7, 18) + box('B', 165, 62, 7, 18) + box('S', 80, 36, 26, 9) + ln('B', 5, 'M93 45V54') + ln('D', 4, 'M124 52L148 34') + pt('S', 'M144 28L156 34L150 44L140 36Z') + jar(168, 54, 16),
+    squatters: () => pt('D', 'M62 76V30L84 36V22L120 30L150 20V38L176 32V76Z') + pt('K', 'M102 76V52Q120 36 138 52V76Z') + pt('G', 'M112 76L120 56L128 76Z') + man(152, 78, 'C') + man(166, 78, 'E', 16),
+    strongbox: () => box('B', 82, 40, 76, 36) + pt('B', 'M82 38Q86 16 120 16T158 38Z') + box('G', 82, 36, 76, 5) + box('G', 92, 18, 5, 58) + box('G', 143, 18, 5, 58) + box('K', 112, 36, 16, 17) + dot('G', 120, 43, 3),
+    hull: () => hullShape(120, 76, 66) + ln('S', 4, 'M76 50V28M98 50V20M120 50V16M142 50V20M164 50V28') + ln('B', 5, 'M66 50H174'),
+    chartroom: () => pt('S', 'M60 22L176 14L184 70L66 76Z') + pt('E', 'M76 34Q100 20 118 36T104 62Q80 60 76 34Z') + ln('C', 2.5, 'M118 58L140 40L166 30') + ln('K', 3, 'M150 70L160 46L170 68'),
+    cargo: () => box('B', 64, 44, 34, 32) + box('B', 102, 44, 34, 32) + box('B', 83, 12, 34, 30) + ln('G', 3, 'M64 60H98M102 60H136M83 27H117') + jar(158, 76, 34),
+    gifts: () => man(84, 78, 'E', 42) + man(156, 78, 'C', 42) + ln('K', 4, 'M92 54H106M148 54H134') + pt('G', 'M106 50H134L128 62H112Z') + dot('C', 114, 48, 4) + dot('L', 124, 47, 4),
+    interpreter: () => man(120, 80, 'G', 40) + man(74, 80, 'E', 34) + man(166, 80, 'C', 34) + pt('S', 'M62 10H104V28H94L88 36V28H62Z') + pt('S', 'M136 10H178V28H152V36L146 28H136Z') + ln('K', 2, 'M70 19H96M144 19H170'),
+    sharedshore: () => pt('G', 'M0 64Q120 48 240 64V90H0Z') + wave(42) + ln('C', 4, 'M120 56L112 90') + man(80, 76, 'E', 26) + man(158, 76, 'C', 26) + ln('B', 3, 'M120 58V34') + pt('S', 'M120 34H138L132 40L138 46H120Z'),
+    drownedtown: () => house(78, 62, 36, 'D') + house(124, 58, 44, 'D') + house(168, 64, 32, 'D') + pt('B', 'M0 58Q60 50 120 60T240 56V90H0Z') + ln('D', 2, 'M40 72H90M130 76H200'),
+    strandedfish: () => pt('E', 'M44 66Q120 44 196 66Q120 90 44 66Z') + [[86, 64], [124, 60], [148, 71]].map(([x, y]) => pt('S', `M${x - 14} ${y}Q${x} ${y - 11} ${x + 12} ${y}L${x + 20} ${y - 6}V${y + 6}L${x + 12} ${y}Q${x} ${y + 11} ${x - 14} ${y}Z`) + dot('K', x - 7, y - 1, 1.6)).join(''),
+    bones: () => ln('S', 7, 'M54 64Q120 14 190 60') + ln('S', 5, 'M80 48Q74 62 82 76M100 38Q94 58 102 76M122 34Q118 58 124 76M144 38Q142 60 146 76') + pt('S', 'M184 50L212 58L206 74L184 70Z') + dot('K', 198, 62, 3),
+    saltwind: () => ln('W', 4, 'M30 30H120q16 0 14 -11t-16 -5M50 44H168q16 0 14 11t-16 5M24 58H104') + pt('W', 'M60 78L78 64L96 78ZM112 78L132 60L154 78ZM164 78L178 68L192 78Z'),
+    oldroad: () => pt('S', 'M108 26H128L172 84H60Z') + ln('K', 2, 'M104 36H134M96 48H143M86 62H154M118 26V36M112 36V48M126 48V62M108 62V84M138 62V84') + wave(24),
+    inventor: () => ln('B', 5, 'M120 12V72M90 42H150M99 21L141 63M141 21L99 63') + '<circle fill="none" stroke="#8a5a34" stroke-width="6" cx="120" cy="42" r="30"/>' + box('E', 40, 68, 160, 12) + ln('W', 2, 'M50 74H90M140 74H190'),
+    merchants: () => pt('C', 'M66 42Q120 18 174 42V48H66Z') + ln('S', 4, 'M72 48V78M168 48V78') + box('B', 78, 60, 84, 8) + jar(94, 60, 14, 'G') + dot('L', 118, 55, 5) + dot('C', 130, 55, 5) + jar(150, 60, 14, 'E'),
+    deserters: () => [84, 108, 132, 156].map((x, i) => man(x, 78, 'D', 32) + ln('B', 2.5, `M${x + 9} 78V${36 + i % 2 * 5}`) + pt('S', `M${x + 6} ${38 + i % 2 * 5}L${x + 9} ${28 + i % 2 * 5}L${x + 12} ${38 + i % 2 * 5}Z`)).join(''),
+    quake: () => house(74, 64, 38) + `<g transform="rotate(13 168 64)">${house(168, 64, 38)}</g>` + pt('B', 'M0 64H104L114 90H0ZM240 64H132L128 90H240Z') + pt('K', 'M104 64H132L124 74L128 90H114L118 76Z'),
+    teacher: () => man(82, 78, 'E', 42) + ln('B', 3, 'M94 78V36') + box('S', 122, 22, 58, 36) + ln('K', 2.5, 'M130 32H156M130 41H170M130 50H148') + man(138, 82, 'C', 18) + man(160, 82, 'G', 18),
+    surveycrew: () => man(92, 78, 'G', 34) + ln('B', 4, 'M140 34L126 78M140 34L154 78M140 34V78') + box('S', 128, 24, 24, 10) + ln('C', 2, 'M152 29H214') + man(188, 78, 'E', 26),
+    orchard: () => [58, 96, 144, 184].map((x, i) => tree(x, 78, 44 + i % 2 * 8) + dot('C', x - 7, 42 - i % 2 * 5, 3) + dot('C', x + 8, 46 - i % 2 * 5, 3) + dot('G', x, 36 - i % 2 * 5, 3)).join(''),
+    lights: () => box(Q.K, 0, 0, 240, 90) + [[60, 40], [108, 34], [150, 42], [196, 36]].map(([x, y]) => dot('G', x, y, 5) + `<circle fill="#ffc23d" opacity=".25" cx="${x}" cy="${y}" r="13"/>` + ln('G', 2, `M${x - 8} 62H${x + 8}M${x - 5} 70H${x + 5}`)).join('')
+  };
+  const picture = id => `<svg class="pic" viewBox="0 0 240 90" preserveAspectRatio="xMidYMax ${innerHeight < 500 ? 'meet' : 'slice'}" aria-hidden="true">${box('#7cc4c0', 0, 0, 240, 90)}${dot('#a7dad3', 196, 22, 15)}${box('#d8c48c', 0, 70, 240, 20)}${(PIC[id] || (() => tree(70, 76, 40) + pt('S', 'M108 76V34H126V76ZM136 76V46H152V76Z') + dot('G', 176, 60, 9)))()}</svg>`;
+
   function eventView() {
     const e = S.event; if (!e || !e.choices) return false;
-    auto = false; sel = null; focus(e.i); Sound.play('find');
+    auto = false; sel = null; refresh(); Sound.play('find');
     const sc = $('scene'); sc.className = 'find';
-    sc.innerHTML = `<div class="medal">${ic(I_HAS(e.icon) ? e.icon : 'find')}</div><p class="kick">Discovery</p><h2>${esc(e.title || e.name)}</h2><p class="tale">${esc(e.text)}</p><div class="picks">${e.choices.map((c, k) => { const id = c.id != null ? c.id : k, no = c.why || (c.ok === false ? 'Not possible now.' : ''); return `<button data-act="choose:${id}" ${no ? 'disabled' : ''}><b>${esc(c.name || c.text)}</b><span>${esc(c.effect || c.blurb || '')}</span>${c.cost ? `<span class="b">Costs ${bill(c.cost)}</span>` : ''}${c.reward ? `<span class="b">${bill(c.reward)}</span>` : ''}${no ? `<span class="no">${esc(no)}</span>` : ''}</button>`; }).join('')}</div>`;
-    sc.hidden = false; sc.scrollTop = 0; sc.focus(); return true;
+    sc.innerHTML = `<div class="card">${picture(e.id)}<div class="in"><h2>${esc(e.title)}</h2><p class="tale">${esc(e.text)}</p><div class="picks">${e.choices.map((c, k) => { const id = c.id != null ? c.id : k, no = c.ok === false ? c.why || 'Not possible now.' : ''; return `<button data-act="choose:${id}" ${no ? 'disabled' : ''}><b>${esc(c.text)}</b><span>${esc(c.effect || '')}</span>${no ? `<span class="no">${esc(no)}</span>` : ''}</button>`; }).join('')}</div></div></div>`;
+    sc.hidden = false; sc.focus(); UI.edges([]);
+    const T = town(e.town), at = Number.isInteger(e.i) ? e.i : T ? T.i : homeOf(you());
+    View.mark({ selected: at }); focus(at); return true;
   }
   const I_HAS = k => k && ic(k) && !/undefined/.test(ic(k));
   async function choose(id) {
@@ -844,13 +910,33 @@
   }
 
   // ---- City build picker
+  const entry = (html, more) => `<div class="entry">${html}${more ? `<button class="more" data-act="more" aria-label="More about this" aria-expanded="false">${ic('next')}</button>` : ''}</div>`;
+  const first = t => { const m = /^.*?[.](?= |$)/.exec(t || ''); return m ? m[0] : t || ''; };
+  const best1 = (head, why) => `<div class="best"><h3>${ic('star')}Good choice now</h3><p>${esc(why)}</p>${head}</div>`;
+  // One plain recommendation, with its reason.
+  function goodBuild(t, ok) {
+    const mine = S.towns.filter(q => q.owner === S.you), us = S.units.filter(q => q.owner === S.you), making = k => mine.some(q => q.build && q.build.kind === 'unit' && q.build.id === k), get = (k, id) => ok.find(o => o.kind === k && o.id === id && o.turns < 20);
+    const war = (you().war || []).length, guard = us.some(q => !info(q, S.you).civil && !info(q, S.you).scout && Core.dist(q.i, t.i) <= 1), scouts = us.filter(q => info(q, S.you).scout).length;
+    const fighters = ok.filter(o => o.kind === 'unit' && o.turns < 20 && !info(o.id, S.you).civil && !info(o.id, S.you).scout && !info(o.id, S.you).sea).sort((a, b) => a.turns - b.turns)[0];
+    if (war && !guard && fighters) return [fighters, `You are at war and nobody guards ${t.name}.`];
+    if (S.turn < 10 && scouts < 2 && !making('skiff')) { const o = get('unit', 'skiff') || get('unit', 'wader'); if (o) return [o, 'Finds rivals, ruins and places to settle early.']; }
+    if (mine.length < 4 && t.pop >= 3 && !us.some(q => q.kind === 'barge') && !making('barge')) { const o = get('unit', 'barge'); if (o) return [o, `You have ${plural(mine.length, 'city', 'cities')}. Another adds the most Power.`]; }
+    if (!guard && fighters && S.turn > 8) return [fighters, `Nobody guards ${t.name}.`];
+    const b = ok.filter(o => o.kind === 'building' && o.turns < 20).sort((a, b) => a.turns - b.turns)[0]; return b ? [b, 'The quickest lasting gain for this city.'] : null;
+  }
+  function goodStudy(ok) {
+    const met = ok.filter(q => q.spur && q.spur.met).sort((a, b) => a.turns - b.turns)[0]; if (met) return [met, `Cheaper now. ${met.spur.text}`];
+    const q = ok.filter(q => unlocks(q.id).buildings.length).sort((a, b) => a.turns - b.turns)[0] || ok[0]; if (!q) return null;
+    const b = unlocks(q.id).buildings[0]; return [q, b ? `The quickest way to a new building, the ${b.name}.` : 'The quickest to finish.'];
+  }
   function picker(id) {
     const t = town(id), all = Core.options(S, id) || [], ok = all.filter(o => o.ok), no = all.filter(o => !o.ok);
-    const row = o => { const it = item(o.kind, o.id), now = t.build && t.build.kind === o.kind && t.build.id === o.id; return `<button class="row${now ? ' now' : ''}" data-act="make:${id}:${o.kind}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(iconFor(o.kind, o.id), null, 1)}<span class="t"><span class="n">${esc(it.name)}${it.sig ? STAR : ''}</span><span class="d">${esc(o.ok ? it.sig ? it.rule : it.blurb : o.why)}</span></span>${o.ok ? `<span class="r">${o.perTurn ? `+${Math.round(o.perTurn)}<small>gold a turn</small>` : isFinite(o.turns) && o.turns < 99 ? `${Math.max(1, o.turns)}<small>${o.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : ''}</button>`; };
+    const row = o => { const it = item(o.kind, o.id), now = t.build && t.build.kind === o.kind && t.build.id === o.id; const text = o.ok ? it.sig ? it.rule : it.blurb : o.why; return entry(`<button class="row${now ? ' now' : ''}" data-act="make:${id}:${o.kind}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(iconFor(o.kind, o.id), null, 1)}<span class="t"><span class="n">${esc(it.name)}${it.sig ? STAR : ''}</span><span class="d">${esc(text)}</span></span>${o.ok ? `<span class="r">${o.perTurn ? `+${Math.round(o.perTurn)}<small>gold a turn</small>` : isFinite(o.turns) && o.turns < 99 ? `${Math.max(1, o.turns)}<small>${o.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : ''}</button>`, text.length > 38); };
     const groups = [['building', 'Buildings'], ['unit', 'Units'], ['work', 'Great works'], ['fund', 'Projects']], groupOf = o => item(o.kind, o.id).repeat ? 'fund' : o.kind;
+    const good = goodBuild(t, ok);
     panel({
       title: `Make in ${esc(t.name)}`,
-      body: groups.map(([k, n]) => { const r = ok.filter(o => groupOf(o) === k); return r.length ? `<h3 class="group">${n}</h3>${r.map(row).join('')}` : ''; }).join('') + (no.length ? `<details><summary>${ic('next')}Not yet available (${no.length})</summary>${no.map(row).join('')}</details>` : '')
+      body: (good ? best1(row(good[0]), good[1]) : '') + groups.map(([k, n]) => { const r = ok.filter(o => groupOf(o) === k && !(good && o === good[0])); return r.length ? `<h3 class="group">${n}</h3>${r.map(row).join('')}` : ''; }).join('') + (no.length ? `<details><summary>${ic('next')}Not yet available (${no.length})</summary>${no.map(row).join('')}</details>` : '')
     });
   }
 
@@ -889,11 +975,12 @@
       const got = u.units.map(x => ['unit', x]).concat(u.buildings.filter(x => !x.gate || x.gate === 1).map(x => ['building', x]));
       const what = got.length ? got.map(([, x]) => `<span class="d"><b>${esc(x.gate ? 'Sea Gate' : x.name)}.</b>${x.sig ? STAR : ''} ${esc(x.gate ? 'Finish its three stages to win.' : x.blurb)}</span>`).join('') : `<span class="d">${esc(k.blurb)}</span>`;
       const pic = got.length ? (got[0][1].great || got[0][1].gate ? 'great' : iconFor(got[0][0], got[0][1].id)) : 'study';
-      return `<button class="row${now ? ' now' : ''}" data-act="study:${s.id}" ${open ? '' : 'disabled'}>${plate(pic, null, 1)}<span class="t"><span class="n">${esc(k.name)}</span>${what}${open && s.spur ? `<span class="d ${s.spur.met ? 'good' : ''}">${ic(s.spur.met ? 'check' : 'goal')} ${esc(s.spur.text)}</span>` : ''}${u.next.length ? `<span class="d">Leads to ${esc(u.next.map(x => x.name).join(', '))}</span>` : ''}</span>${open ? `<span class="r">${isFinite(s.turns) && s.turns < 99 ? `${Math.max(1, s.turns)}<small>${s.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : `<span class="r">${ic(done.has(s.id) ? 'check' : 'lock')}</span>`}</button>`;
+      return entry(`<button class="row${now ? ' now' : ''}" data-act="study:${s.id}" ${open ? '' : 'disabled'}>${plate(pic, null, 1)}<span class="t"><span class="n">${esc(k.name)}</span>${what}${open && s.spur ? `<span class="d ${s.spur.met ? 'good' : ''}">${ic(s.spur.met ? 'check' : 'goal')} ${esc(s.spur.text)}</span>` : ''}${u.next.length ? `<span class="d">Leads to ${esc(u.next.map(x => x.name).join(', '))}</span>` : ''}</span>${open ? `<span class="r">${isFinite(s.turns) && s.turns < 99 ? `${Math.max(1, s.turns)}<small>${s.turns > 1 ? 'turns' : 'turn'}</small>` : '–<small>stalled</small>'}</span>` : `<span class="r">${ic(done.has(s.id) ? 'check' : 'lock')}</span>`}</button>`, true);
     };
     const later = list(D.crafts).filter(k => !done.has(k.id) && !ok.some(o => o.id === k.id)), known = list(D.crafts).filter(k => done.has(k.id));
+    const good = goodStudy(ok);
     panel({
-      title: 'Research', body: (ok.length ? ok.map(s => row(s, true)).join('') : '<p>You have researched everything.</p>') +
+      title: 'Research', body: (good && !c.study ? best1(row(good[0], true), good[1]) : '') + (ok.length ? ok.filter(s => !(good && !c.study && s === good[0])).map(s => row(s, true)).join('') : '<p>You have researched everything.</p>') +
         (later.length ? `<details><summary>${ic('next')}Later (${later.length})</summary>${later.map(k => { const why = (st.find(q => q.id === k.id) || {}).why; return row({ id: k.id }, false).replace('</span></span><span class="r">', `</span>${why ? `<span class="d">${esc(why)}</span>` : ''}</span><span class="r">`); }).join('')}</details>` : '') +
         (known.length ? `<details><summary>${ic('next')}Known (${known.length})</summary>${known.map(k => row({ id: k.id }, false)).join('')}</details>` : '')
     });
@@ -968,6 +1055,8 @@
   function setLegend(on) {
     legend = on; legendAt = -1; document.body.classList.toggle('legend', on); $('legend').hidden = !on;
     if (!on) return;
+    // Near the map's east rim the panel opens on the left, so it never covers the capital.
+    $('legend').classList.toggle('left', innerWidth >= 720 && homeOf(you()) % S.W > S.W * 0.6);
     const f = nextFall(), left = f - S.turn + 1, mine = S.towns.filter(t => t.owner === S.you && t.harbour === 'live');
     const lose = mine.filter(t => Core.near(t.i, 1).every(i => i === t.i || !Core.isSea(S, i) || Core.willBare(S, i) === falls().indexOf(f) + 1));
     const fall = falls().indexOf(f) + 1, R = D.tune.bareClaim;
@@ -1069,10 +1158,12 @@
   addEventListener('pagehide', save);
 
   if (!View.init($('world'))) { $('title').hidden = false; $('title').innerHTML = '<h1><span>Pangaea</span><span>Rising</span></h1><div class="slab" style="padding:18px"><b>This game needs 3D graphics.</b> Turn on WebGL or hardware acceleration in your browser, then reload.</div>'; return; }
+  // Turning the phone changes the clear area, so frame things again.
+  let turning = 0; addEventListener('resize', () => { clearTimeout(turning); turning = setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => { if (!playing || busy || S.over) return; leashKey = ''; const u = sel && sel.type === 'unit' && unit(sel.id), t = sel && sel.type === 'town' && town(sel.id); focus(u ? u.i : t ? t.i : homeOf(you()), legend ? 0.6 : null, 0); drawMini(); })), 260); });
   UI.view = openView; View.onhit = onHit;
   View.onframe = () => { UI.follow(); if (playing) { leash(); UI.placeEdges(); if (performance.now() - miniAt > 260) drawMini(); } };
   // The phone's own back button does the same as ours.
   try { history.pushState({ g: 1 }, ''); addEventListener('popstate', () => { if (back() || playing) { if (playing && !panelOpen() && !busy && !sel) say('Your game is saved. Use the menu to leave.'); history.pushState({ g: 1 }, ''); } }); } catch (e) { /* a sandbox may refuse */ }
   title();
-  root.App = { get state() { return S; }, set state(s) { S = s; View.load(S); refresh(); }, get sel() { return sel; }, get busy() { return busy; }, get pending() { return pending; }, DO, refresh, todos, endTurn, act };
+  root.App = { picture, pictures: Object.keys(PIC), get state() { return S; }, set state(s) { S = s; View.load(S); refresh(); }, get sel() { return sel; }, get busy() { return busy; }, get pending() { return pending; }, DO, refresh, todos, endTurn, act };
 })(window);
