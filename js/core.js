@@ -37,7 +37,7 @@ const DATA = {
     { id: 'farm', name: 'Farmstead', blurb: '+1 food from every meadow, silt plain and kelp bed worked.', cost: 34, needs: 'planting', yields: {} },
     { id: 'harbour', name: 'Harbour', blurb: '+3 gold, and +1 food and +1 gold from every sea tile worked. Stops working if the sea leaves the city.', cost: 36, needs: 'harbours', yields: {} },
     { id: 'workshop', name: 'Workshop', blurb: '+1 industry, and +1 more from every forest, reef and mountain worked.', cost: 36, needs: 'carpentry', yields: { work: 1 } },
-    { id: 'school', name: 'School', blurb: '+1 knowledge, and +1 more for every two citizens.', cost: 38, needs: 'schooling', yields: { lore: 1 } },
+    { id: 'school', name: 'School', blurb: '+1 knowledge, and +1 more for every two citizens.', cost: 36, needs: 'schooling', yields: { lore: 1 } },
     { id: 'walls', name: 'City Walls', blurb: 'Much stronger defence and 8 more city health.', cost: 34, needs: 'stonecutting', yields: {} },
     { id: 'market', name: 'Market', blurb: '+3 gold, and +2 more for each trade deal you hold.', cost: 44, needs: 'trade', yields: { salt: 3 } },
     { id: 'saltworks', name: 'Salt Works', blurb: '+2 gold from every dune and salt flat worked.', cost: 38, needs: 'saltmaking', yields: {} },
@@ -76,9 +76,9 @@ const DATA = {
     { id: 'causeway', name: 'The Grand Causeway', blurb: 'All your land units move one tile further. Only one can exist.', cost: 85, needs: 'roads', yields: {}, great: true },
     { id: 'archive', name: 'The Deep Archive', blurb: '+5 knowledge. Must be built in a city with bared seabed. Only one can exist.', cost: 85, needs: 'stars', yields: { lore: 5 }, great: true },
     { id: 'dome', name: 'The Copper Dome', blurb: '+4 gold and +3 food. Only one can exist.', cost: 90, needs: 'domes', yields: { salt: 4, food: 3 }, great: true },
-    { id: 'gate1', name: 'Sea Gate: Foundations', blurb: 'First of three stages. Needs a city within 3 tiles of the sea. Every rival will know.', cost: 65, needs: 'gate', yields: {}, gate: 1 },
-    { id: 'gate2', name: 'Sea Gate: Towers', blurb: 'Second stage, in the same city as the first.', cost: 85, needs: 'gate', yields: {}, gate: 2 },
-    { id: 'gate3', name: 'Sea Gate: The Gates', blurb: 'Final stage. Finish it and you win the game. Attacks on the city halt the work.', cost: 105, needs: 'gate', yields: {}, gate: 3 },
+    { id: 'gate1', name: 'Sea Gate: Foundations', blurb: 'First of three stages. Needs a city within 3 tiles of the sea. Every rival will know.', cost: 95, needs: 'gate', yields: {}, gate: 1 },
+    { id: 'gate2', name: 'Sea Gate: Towers', blurb: 'Second stage, in the same city as the first.', cost: 130, needs: 'gate', yields: {}, gate: 2 },
+    { id: 'gate3', name: 'Sea Gate: The Gates', blurb: 'Final stage. Finish it and you win the game. Attacks on the city halt the work.', cost: 165, needs: 'gate', yields: {}, gate: 3 },
     { id: 'fund', name: 'Trade Goods', blurb: 'Earns gold every turn from this city\'s industry, until you choose something else.', cost: 5, gain: 3, needs: null, yields: {}, repeat: true }
   ]),
   crafts: by([
@@ -153,9 +153,9 @@ const DATA = {
   ]),
   // first: cities a rival may plan for at the start; each: turns before it may plan one more; warFrom: no unprovoked attack on you before this turn
   levels: {
-    calm: { yield: 0.68, lore: 0.6, army: 0.45, war: 0.35, stake: 0.3, find: 0.4, salt: 0, first: 1, each: 10, warFrom: 25 },
-    fair: { yield: 0.95, lore: 0.89, army: 0.9, war: 0.9, stake: 0.8, find: 0.6, salt: 0, first: 2, each: 10, warFrom: 18 },
-    rough: { yield: 1.03, lore: 0.96, army: 1.05, war: 1.2, stake: 1.5, find: 0.8, salt: 20, first: 2, each: 9, warFrom: 0 }
+    calm: { yield: 0.68, lore: 0.6, army: 0.45, war: 0.35, stake: 0.3, press: 0.35, gap: 8, spare: 5, warn: 4, find: 0.4, salt: 0, first: 1, each: 10, warFrom: 25 },
+    fair: { yield: 1.09, lore: 1.03, army: 0.9, war: 0.9, stake: 0.8, press: 0.5, gap: 6, spare: 3, warn: 2, find: 0.6, salt: 0, first: 2, each: 10, warFrom: 18 },
+    rough: { yield: 1.19, lore: 1.12, army: 1.1, war: 1.25, stake: 1.5, press: 0.6, gap: 5, spare: 2, warn: 1, find: 0.8, salt: 20, first: 2, each: 9, warFrom: 0 }
   },
   answers: by([
     { id: 'follow', name: 'Move to the coast', blurb: 'Move up to 3 tiles to the new shore, where the mud dries at once. The city keeps its buildings. Costs 1 citizen.' },
@@ -263,7 +263,7 @@ const DATA = {
     { id: 'war', name: 'Declare war', blurb: 'Cancels every deal between you and lets both sides attack.' }
   ]),
   abilities: { roadMove: 1, armyCost: 0.88, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 2, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 2, studyOff: 0.03, studyMax: 0.3, metGold: 1, floodTurns: 1, siltFood: 1, siltGold: 1, waterFood: 1, canalCost: 15, dealGold: 4, marketLore: 5 },
-  tune: { shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, wonGold: 14, wonLore: 7, canalFood: 4, canalWork: 4, canalGold: 3, stakeCrowd: 3, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
+  tune: { closing: 58, pressFrom: 17, peaceWait: 5, refuseWait: 12, workFloor: 3, spoils: 60, shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 120, bareGold: 4, wonGold: 14, wonLore: 7, canalFood: 4, canalWork: 4, canalGold: 3, stakeCrowd: 3, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
     power: { pop: 3, land: 1, newLand: 5, held: 6, tier: 3, great: 20, gate: 10, home: 20 } }
 };
 const A = DATA.abilities, T = DATA.tune, W0 = 30, H0 = 22, GOODS = ['food', 'work', 'salt', 'lore'], LEANS = ['balanced', 'food', 'work', 'salt', 'lore'];
@@ -489,6 +489,7 @@ function townYield(s, t, lv, soon) {
     }
     if (out[0] >= need) break; w[0] *= 1.8;
   }
+  out[1] = Math.max(out[1], T.workFloor + (t.pop >> 2) + t.boons.reduce((a, b) => a + (b.g === 'work' && b.until >= s.turn ? b.n : 0), 0));   // no city falls idle once its supplies run out
   const m = t.owner === s.you ? 1 : DATA.levels[s.level].yield;
   return { food: out[0], work: m === 1 ? out[1] : Math.max(1, Math.round(out[1] * m)), salt: m === 1 ? out[2] : Math.round(out[2] * m), lore: t.owner === s.you ? out[3] : Math.max(1, Math.round(out[3] * DATA.levels[s.level].lore)), worked };
 }
@@ -597,6 +598,130 @@ function loot(s, u, ev) {
   ev.push({ type: 'find', i: u.i, find: f.id, owner: u.owner, reward: { [f.once]: n }, seen: me, text: f.once === 'salt' ? `${who} recovered ${n} gold from a shipwreck.` : `${who} found ${n} knowledge in an old ruin.` });
 }
 
+// ---------------------------------------------------------------- defaults, peace, pressure and the record of play
+/** Games saved by an earlier build lack these fields. */
+function fill(s) {
+  for (const pl of s.players) { if (!pl.scars) pl.scars = [0, 0, 0, 0]; if (!pl.waits) pl.waits = [0, 0, 0, 0]; if (pl.quarrel === undefined) pl.quarrel = null; if (pl.warnAt === undefined) pl.warnAt = -99; if (pl.pressed === undefined) pl.pressed = -99; }
+  if (!s.story) s.story = { moments: [], shores: [] }; if (s.pressAt === undefined) s.pressAt = -99; return s;
+}
+/** Is there reason to talk of peace: time has passed, or something real has happened. */
+const ripe = (s, a, b) => s.turn - s.players[a].warAt[b] >= T.peaceWait || s.players[a].scars[b] >= 25 || s.players[b].scars[a] >= 25;
+/** How far ahead a is in its war with b. */
+const edgeOf = (s, a, b) => { const x = might(s, a) + 6, y = might(s, b) + 6; return (s.players[b].scars[a] - s.players[a].scars[b]) * 0.6 + clamp((x - y) / Math.max(x, y), -1, 1) * 30; };
+/** What the losing side pays for peace, or null when nobody is clearly losing. */
+function termsFor(s, a, b) {
+  const e = edgeOf(s, a, b); if (Math.abs(e) < 18) return null; const to = e > 0 ? a : b, payer = e > 0 ? b : a, o = { payer, to, salt: 0, tiles: [], town: null }, mine = townsOf(s, payer), theirs = townsOf(s, to), big = Math.abs(e);
+  if (big >= 60 && mine.length > 2) { const t = mine.filter(q => q.cap < 0 && theirs.some(k => dist(k.i, q.i) <= 9)).sort((x, y) => x.pop - y.pop || x.id - y.id)[0]; if (t) { o.town = t.id; return o; } }
+  if (big >= 38) o.tiles = s.tiles.map((q, i) => i).filter(i => s.tiles[i].owner === payer && s.tiles[i].town === null && !mine.some(t => dist(t.i, i) <= 1) && NB[i].some(j => s.tiles[j].owner === to)).slice(0, 5);
+  o.salt = Math.min(s.players[payer].salt, Math.round((o.tiles.length ? 8 : 16) + s.turn * 0.5)); return o.salt || o.tiles.length ? o : null;
+}
+function termText(s, k) { const l = []; if (k.town !== null && townOf(s, k.town)) l.push(`the city of ${townOf(s, k.town).name}`); if (k.salt) l.push(`${k.salt} gold`); if (k.tiles.length) l.push(`${k.tiles.length} border tile${k.tiles.length > 1 ? 's' : ''}`); return l.join(' and '); }
+const termBar = (s, k) => !k ? '' : s.players[k.payer].salt < k.salt ? (k.payer === s.you ? `You need ${k.salt} gold.` : 'They can no longer pay.') : k.town !== null && !(townOf(s, k.town) && townOf(s, k.town).owner === k.payer) ? 'That city has changed hands.' : '';
+function payTerms(s, k, ev) {
+  if (!k) return; const A = s.players[k.payer], B = s.players[k.to]; A.salt -= k.salt; B.salt += k.salt; for (const i of k.tiles) if (s.tiles[i].owner === k.payer && s.tiles[i].town === null) { s.tiles[i].owner = k.to; s.tiles[i].by = null; }
+  const t = k.town !== null && townOf(s, k.town); if (t) {
+    for (const q of s.tiles) if (q.by === t.id) q.owner = k.to; t.owner = k.to; t.build = null; t.spare = 0; t.stranded = false; for (const u of s.units.slice()) if (u.owner === k.payer && u.i === t.i) { const h = room(s, townsOf(s, k.payer).sort((x, y) => dist(x.i, t.i) - dist(y.i, t.i))[0]); if (h && !info(s, u).sea) { u.i = h.i; u.order = null; } else kill(s, u); }
+    ev.push({ type: 'note', text: `${t.name} now belongs to ${k.to === s.you ? 'you' : 'the ' + B.name}, as the price of peace.`, i: t.i, seen: k.to === s.you || k.payer === s.you });
+  }
+  for (const u of s.units) { const q = s.tiles[u.i]; if (q.owner >= 0 && q.owner !== u.owner) u.order = null; } look(s, k.payer, ev); look(s, k.to, ev);
+}
+/** Put a peace offer in front of the player, with its price written out. */
+function askPeace(s, p, ev) {
+  const me = s.you, pl = s.players[p], k = termsFor(s, p, me), what = k ? termText(s, k) : '';
+  const text = !k ? `The ${pl.name} offers a truce.` : k.payer === me ? `The ${pl.name} will make peace if you hand over ${what}.` : `The ${pl.name} asks for peace and offers you ${what}.`;
+  const o = { id: s.nextId++, from: p, type: 'truce', until: s.turn + 3, terms: k, text }; pl.waits[me] = Math.max(pl.waits[me], s.turn + 6); s.offers.push(o); ev.push({ type: 'offer', offer: o, seen: true });
+}
+function record(s, ev, when) { // the moments worth remembering when the game is over
+  const L = s.story.moments, you = s.you, add = (text, i, w) => L.push({ w: w || 3, turn: when || s.turn, text, i: i === undefined || i === null ? null : i }), N0 = p => p === you ? 'You' : 'The ' + s.players[p].name, n0 = p => p === you ? 'you' : 'the ' + s.players[p].name;
+  for (const e of ev) switch (e.type) {
+    case 'found': if (e.owner === you) { const n = townsOf(s, you).length; if (n === 1) add(`You founded ${e.name}, your capital.`, e.i, 9); else add(`You founded ${e.name}.`, e.i, n === 2 || n === 5 ? 4 : 1); } break;
+    case 'meet': if (e.a === you || e.b === you) add(`You met the ${s.players[e.p].name}.`, null, L.some(m => m.text.startsWith('You met')) ? 3 : 8); break;
+    case 'war': if (e.seen) add(`${N0(e.a)} declared war on ${n0(e.b)}.`, null, e.a === you || e.b === you ? 8 : 1); break;
+    case 'deal': if (e.seen && e.deal === 'truce') add(`${N0(e.a)} and ${n0(e.b)} made peace.`, null, 4); break;
+    case 'capture': if (e.seen) add(`${N0(e.by)} captured ${e.name}${e.capital ? ', a capital' : ''}.`, e.i, e.capital ? 9 : e.by === you || e.from === you ? 7 : 2); break;
+    case 'bare': { const c = ev.find(x => x.type === 'claim' && x.p === you); add(`The sea fell and bared ${e.tiles.length} tiles. ${c ? `You gained ${c.tiles} of them.` : 'You gained none of them.'}`, e.tiles.length ? e.tiles[0] : null, c && c.tiles >= e.tiles.length * 0.3 ? 7 : 5); break; }
+    case 'ambitiondone': if (e.done) add(`You achieved your ambition: ${e.name}.`, e.i, 5); break;
+    case 'built': if (e.kind === 'work') { const w = DATA.works[e.id]; if (w.great || w.gate) add(`${e.owner === you ? 'You' : 'The ' + s.players[e.owner].name} finished ${w.name} in ${e.name}.`, e.i, e.owner === you ? 6 : w.gate ? 5 : 2); } break;
+    case 'moved': if (e.seen && !L.some(m => m.text.endsWith('moved to the new shore.'))) add(`${e.name} moved to the new shore.`, e.i, 5); break;
+    case 'over': add(`${N0(e.winner)} won ${{ gate: 'by completing the Sea Gate', capitals: 'by holding three capitals', fall: 'after your empire fell' }[e.how] || 'with the most Power'}.`, null, 10); break;
+  }
+  if (s.turn > 8 && s.lead >= 0 && !s.over) { const was = s.story.lead; if (was !== undefined && was !== s.lead && (was === you || s.lead === you)) add(s.lead === you ? `You took the lead from the ${s.players[was].name}.` : `The ${s.players[s.lead].name} took the lead from you.`, null, 6); s.story.lead = s.lead; }
+  if (L.length > 90) L.splice(1, L.length - 90);
+}
+const ground4 = s => s.tiles.map((q, i) => q.elev < s.sea ? '.' : q.owner < 0 ? '-' : q.owner).join('');
+const keepShore = s => { s.story.shores.push({ age: 1 - s.sea, turn: s.turn, sea: s.sea, map: ground4(s) }); };
+/** At most eight moments, the weightiest first chosen, with none crowding the same few turns. */
+function highlights(l) {
+  const got = [], seen = {}; for (const m of l.map((m, n) => ({ m, n })).sort((a, b) => (b.m.w || 3) - (a.m.w || 3) || a.n - b.n)) {
+    if (got.length >= 8) break; const kind = m.m.text.replace(/[0-9]+/g, '').slice(0, 9), close = got.filter(g => Math.abs(g.m.turn - m.m.turn) <= 3).length; if (close >= 2 || (seen[kind] || 0) >= 2) continue; seen[kind] = (seen[kind] || 0) + 1; got.push(m);
+  }
+  return got.sort((a, b) => a.n - b.n).map(({ m }) => ({ turn: m.turn, text: m.text, i: m.i }));
+}
+function story(s) {
+  const k = s.story || { moments: [], shores: [] }, l = k.shores.slice(); if (!s.over) l.push({ age: 1 - s.sea, turn: s.turn, sea: s.sea, map: ground4(s) });
+  return { winner: s.over ? s.over.winner : null, how: s.over ? s.over.how : null, moments: highlights(k.moments), shores: l.map(x => { const tiles = x.map.split('').map(c => c === '.' ? -2 : c === '-' ? -1 : +c); return { age: x.age, turn: x.turn, sea: x.sea, tiles, counts: s.players.map(p => tiles.filter(t => t === p.id).length) }; }) };
+}
+
+/** What the player expects to gain, for explaining a change. */
+function expect(s) {
+  if (!nextEbb(s) || s.turn < T.shoreFrom || s.over) return null; const p = s.you, m = shoreline(s, p), o = {}; for (const k in m) o[k] = leads(m[k]);
+  return { sea: s.sea, by: o, stakes: JSON.parse(JSON.stringify(s.stakes)), seen: s.players[p].seen.slice(), units: s.units.map(u => ({ id: u.id, i: u.i, owner: u.owner, name: info(s, u).name, civil: !!info(s, u).civil })), towns: s.towns.map(t => ({ id: t.id, owner: t.owner, i: t.i })) };
+}
+function explain(s, was, ev) {
+  if (!was || was.sea !== s.sea || s.over) return; const p = s.you, now = shoreline(s, p), groups = {};
+  for (const k in was.by) {
+    const i = +k, a = was.by[k], b = now[k] ? leads(now[k]) : s.tiles[i].owner >= 0 ? s.tiles[i].owner : -1; if (a === b || (a !== p && b !== p) || JSON.stringify(was.stakes[k] || null) !== JSON.stringify(s.stakes[k] || null)) continue;   // a new stake has its own event
+    const lost = a === p, q = lost ? b : a; let why = '';
+    for (const u of was.units) if (!u.civil && dist(u.i, i) <= 1) { const n = unitOf(s, u.id), gone = !n || dist(n.i, i) > 1; if (!gone || why) continue; if (lost && u.owner === p) why = n ? `Your ${u.name} moved away.` : `Your ${u.name} is gone.`; if (!lost && u.owner !== p && was.seen[u.i] === 2) why = `The ${s.players[u.owner].name}'s ${u.name} is no longer beside it.`; }
+    if (!why) for (const u of s.units) { const d = info(s, u); if (d.civil || dist(u.i, i) > 1 || (lost ? u.owner === p || s.players[p].seen[u.i] !== 2 : u.owner !== p)) continue; const o = was.units.find(x => x.id === u.id); if (!o || dist(o.i, i) > 1 || (lost && was.seen[o.i] !== 2)) { why = lost ? `The ${s.players[u.owner].name} moved its ${d.name} beside it.` : `Your ${d.name} now stands beside it.`; break; } }
+    if (!why) for (const t of s.towns) { const o = was.towns.find(x => x.id === t.id); if (dist(t.i, i) <= T.bareClaim && (!o || o.owner !== t.owner || o.i !== t.i || !was.seen[t.i]) && (lost ? t.owner !== p : t.owner === p)) { why = t.owner === p ? `${t.name} is close enough to claim it.` : `The ${s.players[t.owner].name} holds ${t.name} nearby.`; break; } }
+    if (!why) why = lost ? 'Your nearest city no longer reaches it.' : 'No other empire has as strong a claim now.'; const key = why + lost + q; (groups[key] || (groups[key] = { lost, q, b, why, l: [] })).l.push(i);
+  }
+  for (const k in groups) { const g = groups[k], n = g.l.length; ev.push({ type: 'shore', i: g.l[0], tiles: g.l, change: g.lost ? 'lost' : 'gained', by: g.b, from: g.lost ? p : g.q, reason: g.why, text: `You ${g.lost ? 'lost' : 'gained'} the claim on ${n === 1 ? 'a shoreline tile' : n + ' shoreline tiles'}. ${g.why}`, seen: true }); }
+}
+
+// ---------------------------------------------------------------- the second age: rivals contest the leader's shore
+const placeNear = (s, p, i) => { const t = foot(s, p, i); return t ? t.name : 'your land'; };
+function aiPress(s, p, mind, lvl, ev) {
+  const pl = s.players[p]; let k = pl.quarrel; if (k && (s.turn > k.until || k.sea !== s.sea || !s.players[k.with].alive || atWar(s, p, k.with))) k = pl.quarrel = null;
+  if (k && k.asked) { if (s.offers.some(o => o.from === p && o.shore)) return; k.asked = false; if (k.bargain) { pl.quarrel = null; return; } menace(s, p, k, ev); }   // no answer is taken as a refusal
+  if (k || s.turn < T.pressFrom || !nextEbb(s) || nextEbb(s) < 2 || s.turn - pl.pressed < lvl.gap || rnd(s) > lvl.press) return;
+  const rank = standing(s).filter(z => s.players[z.p].alive).map(z => z.p), q = rank[0] === p ? rank[1] : rank[0]; if (q === undefined || !pl.met.includes(q) || atWar(s, p, q) || deal(s, p, q, 'shore')) return;
+  if (q === s.you && (s.turn - s.pressAt < lvl.spare || s.offers.length)) return;
+  const m = shoreline(s, p), near6 = i => townsOf(s, p).some(t => dist(t.i, i) <= 6), good = i => { const g = DATA.ground[s.tiles[i].bed]; return g.food + g.work + g.salt + g.lore; };
+  const l = Object.keys(m).map(Number).filter(i => leads(m[i]) === q && near6(i)).sort((a, b) => good(b) + m[b][p] - good(a) - m[a][p] || a - b); if (!l.length) return;
+  const tiles = l.filter(i => dist(i, l[0]) <= 2).slice(0, 3), n = tiles.length; pl.pressed = s.turn; pl.quarrel = k = { with: q, tiles, until: s.turn + 7, sea: s.sea, asked: false, bargain: false, ally: null };
+  if (q !== s.you) { for (const i of tiles) if (!pl.vexed.includes(i)) pl.vexed.push(i); return; }
+  s.pressAt = s.turn; const where = `${n === 1 ? 'the shoreline tile' : `${n} shoreline tiles`} near ${placeNear(s, q, l[0])}`, pay = 6 + n * 5 + Math.round(s.turn * 0.2), roll = rnd(s);
+  const ally = s.turn < 20 ? null : s.players.find(x => x.id !== p && x.id !== q && x.alive && x.met.includes(q) && x.met.includes(p) && !atWar(s, x.id, p) && !atWar(s, x.id, q) && !deal(s, x.id, q, 'shore') && x.stance[q] < 15); let text;
+  if (pl.salt >= pay && roll < 0.35) { k.bargain = true; text = `The ${pl.name} will pay you ${pay} gold to give up your claim on ${where}.`; }
+  else if (ally && roll < 0.6) { k.ally = ally.id; text = `The ${pl.name} and the ${s.players[ally.id].name} together demand that you give up ${where}. Refuse and both will contest it.`; }
+  else text = `The ${pl.name} wants ${where}. Refuse and it will move troops there.`;
+  k.asked = true; const o = { id: s.nextId++, from: p, type: 'demand', until: s.turn + 3, ask: 'shore', shore: true, n: k.bargain ? pay : 0, tiles, i: tiles[0], with: k.ally, text }; s.offers.push(o); ev.push({ type: 'offer', offer: o, seen: true });
+}
+function menace(s, p, k, ev) { // a refused rival makes its claim on the ground
+  const pl = s.players[p]; k.until = s.turn + 7; for (const x of [p, k.ally]) if (x !== null) for (const i of k.tiles) if (!s.players[x].vexed.includes(i)) s.players[x].vexed.push(i);
+  if (k.with === s.you) ev.push({ type: 'threat', p, i: k.tiles[0], text: `The ${pl.name} is moving to take the shoreline near ${placeNear(s, k.with, k.tiles[0])}. A stake or a unit beside it will hold it.`, seen: true });
+}
+/** The player's answer to a shoreline demand. */
+function answerShore(s, o, yes, ev) {
+  const p = o.from, pl = s.players[p], me = s.you, k = pl.quarrel, live = o.tiles.filter(i => shoreTile(s, i) && s.tiles[i].owner < 0);
+  if (yes) {
+    if (o.n && pl.salt < o.n) return 'They can no longer pay.'; pl.salt -= o.n; s.players[me].salt += o.n;
+    for (const i of live) { const v = s.stakes[i] || (s.stakes[i] = [0, 0, 0, 0]); v[me] = 0; for (let g = 0; g < 4 && leads(shoreline(s)[i] || [0, 0, 0, 0]) !== p; g++) v[p]++; }
+    pl.quarrel = null; for (const x of [p, o.with]) if (x !== null) mood(s, x, me, o.n ? 5 : 14); ev.push({ type: 'note', text: `The ${pl.name} now leads the claim on ${live.length === 1 ? 'that tile' : 'those tiles'}, and thinks better of you.`, p, i: o.i, seen: true });
+  } else { for (const x of [p, o.with]) if (x !== null && !o.n) mood(s, x, me, s.level === 'calm' ? -2 : -5); if (k) { k.asked = false; if (o.n) pl.quarrel = null; else menace(s, p, k, ev); } }
+  refreshStance(s); return '';
+}
+/** March one unit to stand beside the disputed shore. True when this unit has its orders. */
+function musterAt(s, p, u, d, ev) {
+  const pl = s.players[p]; let k = pl.quarrel; if (!k || k.asked) { const y = s.players.find(x => x.alive && x.quarrel && !x.quarrel.asked && x.quarrel.ally === p); k = y ? y.quarrel : null; }
+  if (!k || k.asked || k.bargain || k.sea !== s.sea || pl.war.length || d.civil || d.scout) return false; const by = i => k.tiles.some(t => dist(t, i) <= 1);
+  if (unitsOf(s, p).some(x => x !== u && !info(s, x).civil && by(x.i))) return false; if (by(u.i)) return true;
+  const sp = spread(s, u); let b = -1, bv = 14; for (const t of k.tiles) for (const j of near(t, 1)) if (!unitAt(s, j) && sp.cost[j] < bv) { bv = sp.cost[j]; b = j; }
+  if (b < 0) return false; step(s, u, sp, b, ev); return true;
+}
+
 // ---------------------------------------------------------------- the shoreline: who gets the next new land
 const shoreTile = (s, i) => s.tiles[i].elev === s.sea - 1 && nextEbb(s) > 0;
 /** Claim strength of every empire on each unowned tile of the next shoreline. `p` limits it to what that empire can see. */
@@ -690,7 +815,7 @@ function openEvent(s, kinds, c, ev) {
   let l = Object.values(DATA.events).filter(e => kinds.includes(e.when) && !s.told.includes(e.id)); if (!l.length) return false; const fresh = l.filter(e => !s.past.includes(e.id)); if (fresh.length) l = fresh; const e = l[ri(s, l.length)], R = s.players[c.rival];
   const say = x => x.replace(/{city}/g, t.name).replace(/{rival}/g, R ? R.name : 'other empire'); s.told.push(e.id);
   s.event = { id: e.id, title: e.title, text: say(e.text), i: c.i === undefined ? null : c.i, town: t.id, unit: c.unit === undefined ? null : c.unit, rival: c.rival === undefined ? null : c.rival, choices: e.choices.map((q, n) => ({ id: n, text: say(q.text), effect: '', ok: true, why: '' })) };
-  s.nextEvent = s.turn + (nextEbb(s) ? 5 : 3) + ri(s, 2); s.lastEvent = s.turn; freshEvent(s); ev.push({ type: 'discovery', id: e.id, i: s.event.i === null ? t.i : s.event.i, text: e.title + '.', seen: true }); return true;
+  s.nextEvent = s.turn + (nextEbb(s) ? 5 + ri(s, 2) : 2); s.lastEvent = s.turn; freshEvent(s); ev.push({ type: 'discovery', id: e.id, i: s.event.i === null ? t.i : s.event.i, text: e.title + '.', seen: true }); return true;
 }
 /** Costs and limits follow the state of the game, so they are worked out again after every action. */
 function freshEvent(s) {
@@ -722,8 +847,8 @@ function offerAmbitions(s, ev) {
 }
 function checkAmbition(s, ev, last) {
   const a = s.ambition.active; if (!a) return; const d = DATA.ambitions[a.id], pl = s.players[s.you]; a.have = Math.max(0, Math.min(a.need, measure(s, d.what) - (d.gain ? a.base : 0)));
-  if (a.have >= a.need) { if (d.perk) pl.perks.push(d.perk); pl.salt += d.salt || 0; pl.craft.stock += d.lore || 0; s.ambition.active = null; ev.push({ type: 'ambitiondone', id: a.id, name: a.name, done: true, reward: a.reward, text: `Ambition achieved: ${a.name}. ${a.reward}`, seen: true }); }
-  else if (last) { s.ambition.active = null; ev.push({ type: 'ambitiondone', id: a.id, name: a.name, done: false, reward: '', text: `The age ended before you achieved ${a.name}.`, seen: true }); }
+  if (a.have >= a.need) { if (d.perk) pl.perks.push(d.perk); pl.salt += d.salt || 0; pl.craft.stock += d.lore || 0; s.ambition.active = null; ev.push({ type: 'ambitiondone', i: (townOf(s, pl.home) || {}).i === undefined ? null : townOf(s, pl.home).i, id: a.id, name: a.name, done: true, reward: a.reward, text: `Ambition achieved: ${a.name}. ${a.reward}`, seen: true }); }
+  else if (last) { s.ambition.active = null; ev.push({ type: 'ambitiondone', i: (townOf(s, pl.home) || {}).i === undefined ? null : townOf(s, pl.home).i, id: a.id, name: a.name, done: false, reward: '', text: `The age ended before you achieved ${a.name}.`, seen: true }); }
 }
 
 // ---------------------------------------------------------------- how a new city begins
@@ -804,6 +929,7 @@ function strike(s, u, i, ev) {
   const r = fight(s, u, i), town = r.town !== null ? townOf(s, r.town) : null, x = unitAt(s, i), foe = town ? town.owner : x.owner, from = u.i, d = info(s, u), prize = !town && r.kills && d.trait === 'bounty' ? bounty(s, x) : 0;
   u.acted = true; if (d.trait !== 'hitrun') u.moves = 0; s.players[u.owner].salt += prize; if (r.kills) s.players[u.owner].tally.wins++; if (r.dies) s.players[foe].tally.wins++; u.asleep = false; u.order = null;
   ev.push({ type: 'attack', unit: u.id, kind: u.kind, owner: u.owner, foe, target: x ? x.id : null, town: town ? town.id : null, at: i, from, deal: r.deal, take: r.take, salt: prize, killed: r.kills, died: r.dies, seen: u.owner === s.you || foe === s.you || vis(s, i) || vis(s, from) });
+  if (r.dies) s.players[u.owner].scars[foe] += info(s, u).cost * 0.3; if (r.kills && x) s.players[foe].scars[u.owner] += info(s, x).cost * 0.3;
   if (r.dies) kill(s, u); else u.hp -= r.take;
   if (town) { town.hp = Math.max(0, town.hp - r.deal); town.hit = s.turn; if (r.kills) { if (x) kill(s, x); capture(s, town, u, ev); } }
   else if (r.kills) kill(s, x); else x.hp -= r.deal;
@@ -811,8 +937,7 @@ function strike(s, u, i, ev) {
   checkAlive(s, ev); look(s, u.owner, ev); look(s, foe, ev);
 }
 function capture(s, t, u, ev) {
-  const old = t.owner, p = u.owner; t.owner = p; t.pop = Math.max(1, t.pop - 1); t.food = 0; t.need = growNeed(t.pop); t.build = null; t.spare = 0; t.hp = 12; t.stranded = false;
-  const lose = t.has.filter(b => DATA.buildings[b]); if (lose.length) t.has.splice(t.has.indexOf(lose[ri(s, lose.length)]), 1);
+  const old = t.owner, p = u.owner; t.owner = p; s.players[old].scars[p] += t.cap === old ? 60 : 30; s.players[p].craft.stock += T.spoils; s.players[p].salt += T.spoils; t.pop = Math.max(1, t.pop - 1); t.food = 0; t.need = growNeed(t.pop); t.build = null; t.spare = 0; t.hp = 12; t.stranded = false;
   for (const q of s.tiles) if (q.by === t.id) q.owner = p;
   let loot = 0; if (t.cap === old) { // a Power's own capital falls: gold for the victor, and its other cities are shaken
     loot = T.capitalLoot; s.players[p].salt += loot; for (const o of s.towns) if (o.owner === old) { o.hp = Math.min(o.hp, 10); o.hit = s.turn; }
@@ -1022,7 +1147,7 @@ function habit(s, a, b) {
 }
 function refreshStance(s) { for (const a of s.players) for (const b of s.players) a.stance[b.id] = a.id === b.id ? 0 : clamp(reasons(s, a.id, b.id).reduce((x, r) => x + r.n, 0), -100, 100); }
 function startWar(s, a, b, ev) {
-  const A = s.players[a], B = s.players[b]; A.war.push(b); B.war.push(a); A.deals = A.deals.filter(d => d.with !== b); B.deals = B.deals.filter(d => d.with !== a); A.warAt[b] = B.warAt[a] = s.turn;
+  const A = s.players[a], B = s.players[b]; A.war.push(b); B.war.push(a); A.deals = A.deals.filter(d => d.with !== b); B.deals = B.deals.filter(d => d.with !== a); A.warAt[b] = B.warAt[a] = s.turn; A.scars[b] = B.scars[a] = 0; A.waits[b] = B.waits[a] = 0; for (const x of [A, B]) if (x.quarrel && (x.quarrel.with === a || x.quarrel.with === b)) x.quarrel = null;
   if (a === s.you || b === s.you) s.offers = s.offers.filter(o => o.from !== a && o.from !== b);
   mood(s, b, a, -20); for (const o of s.players) if (o.id !== a && o.id !== b) mood(s, o.id, a, -5);
   for (const u of s.units) if (u.owner === a || u.owner === b) u.order = null;
@@ -1051,7 +1176,7 @@ function might(s, p) { let m = 0; for (const u of s.units) if (u.owner === p) { 
 function aiAccepts(s, b, a, type) { // does Power b accept this from a
   const st = s.players[b].stance[a], mind = DATA.peoples[s.players[b].people].mind;
   if (type === 'gift') return true; if (type === 'trade') return st + mind.trade * 18 > 0; if (type === 'open') return st > 12; if (type === 'shore') return st > -8;
-  if (type === 'truce') return might(s, b) < might(s, a) * (1.35 - mind.war * 0.5) + 2 || s.turn - s.players[b].warAt[a] > 8 + mind.war * 10;
+  if (type === 'truce') return ripe(s, a, b) && s.turn >= s.players[b].waits[a] - 6 && edgeOf(s, b, a) < 18;
   return false;
 }
 
@@ -1116,14 +1241,22 @@ function perform(s, p, a, ev) {
       doAnswer(s, t, a.choice, to, ev); return '';
     }
     case 'offer': { // the kind of offer travels as `kind`, because `type` already names the action
+      if (p !== s.you && a.to === s.you && s.turn >= T.closing - 2 && !['war', 'truce', 'gift'].includes(a.kind)) return 'Too late in the game for a new deal.';
       const k = a.kind; if ((why = offerBar(s, p, a.to, k))) return why;
       if (k === 'war') { startWar(s, p, a.to, ev); return ''; } if (k === 'gift') { sign(s, p, a.to, k, ev); return ''; }
       if (a.to === s.you) { if (!s.offers.some(o => o.from === p)) { const o = { id: s.nextId++, from: p, type: k, until: s.turn + 3 }; s.offers.push(o); ev.push({ type: 'offer', offer: o, seen: true }); } return ''; }
+      if (k === 'truce' && a.to !== s.you && p === s.you && !aiAccepts(s, a.to, p, k)) {
+        const T0 = s.players[a.to]; if (pl.asked[a.to] === s.turn) return `The ${T0.name} will hear another offer next turn.`; pl.asked[a.to] = s.turn;
+        if (!ripe(s, p, a.to) || s.turn < T0.waits[p] - 6) ev.push({ type: 'note', text: `The ${T0.name} is not ready to talk about peace yet.`, p: a.to, refused: k, seen: true }); else if (!s.offers.some(o => o.from === a.to)) askPeace(s, a.to, ev); return '';
+      }
       const them = s.players[a.to]; if (pl.asked[a.to] === s.turn) return `The ${them.name} will hear another offer next turn.`; pl.asked[a.to] = s.turn;
-      if (aiAccepts(s, a.to, p, k)) sign(s, p, a.to, k, ev); else ev.push({ type: 'note', text: `The ${them.name} turned down your offer.`, p: a.to, refused: k, seen: p === s.you }); return '';
+      if (aiAccepts(s, a.to, p, k)) { if (k === 'truce') { const z = termsFor(s, p, a.to); if (z && !termBar(s, z)) payTerms(s, z, ev); } sign(s, p, a.to, k, ev); } else ev.push({ type: 'note', text: `The ${them.name} turned down your offer.`, p: a.to, refused: k, seen: p === s.you }); return '';
     }
     case 'reply': {
       const o = p === s.you && s.offers.find(q => q.id === a.offerId); if (!o) return 'That offer is no longer open.'; s.offers = s.offers.filter(q => q !== o);
+      if (o.shore) { const y = answerShore(s, o, a.yes === true, ev); if (y) s.offers.push(o); return y; }
+      if (o.type === 'truce' && a.yes === true) { const y = termBar(s, o.terms); if (y) { s.offers.push(o); return y; } if (atWar(s, p, o.from)) { payTerms(s, o.terms, ev); sign(s, o.from, p, 'truce', ev); } return ''; }
+      if (o.type === 'truce') { s.players[o.from].waits[p] = s.turn + T.refuseWait; ev.push({ type: 'note', text: `The ${s.players[o.from].name} will not ask for peace again soon.`, p: o.from, seen: true }); return ''; }
       if (o.type === 'demand') { if (a.yes === true) return yieldTo(s, o, ev, () => { s.offers.push(o); }); mood(s, o.from, p, -10); refreshStance(s); ev.push({ type: 'note', text: `The ${s.players[o.from].name} will remember your refusal.`, p: o.from, seen: true }); return ''; }
       if (a.yes === true && !offerBar(s, o.from, p, o.type)) sign(s, o.from, p, o.type, ev); else { mood(s, o.from, p, -2); refreshStance(s); } return '';
     }
@@ -1159,10 +1292,11 @@ function noWay(s, u, to) {
   if (q.ground === 'crag' && !sea && !knows(s, u.owner, 'roads') && !is(s, u.owner, 'inca')) return 'Mountains block the way until you research Mountain Roads.';
   if (q.owner >= 0 && q.owner !== u.owner && !atWar(s, u.owner, q.owner)) return `The ${s.players[q.owner].name} has closed its borders. Agree open borders or declare war.`; return 'There is no way there right now.';
 }
+const SHIFTS = ['move', 'attack', 'found', 'salvage', 'answer', 'reply', 'start'];
 function act(s, a) {
   if (!s || !s.players) return no('There is no game in progress.'); if (s.over) return no('The game is over.'); if (!a || typeof a !== 'object') return no('Choose an action.');
   if (a.type === 'endTurn') return { ok: true, why: '', events: endTurn(s) };
-  const ev = [], why = perform(s, s.you, a, ev); if (!why) { checkAmbition(s, ev); freshEvent(s); note(s, ev); } return { ok: !why, why, events: why ? [] : ev };
+  fill(s); const ev = [], was = SHIFTS.includes(a.type) ? expect(s) : null, why = perform(s, s.you, a, ev); if (!why) { explain(s, was, ev); checkAmbition(s, ev); record(s, ev); freshEvent(s); note(s, ev); } if (!why && s.over && s.story.shores.every(k => k.turn !== s.turn || k.sea !== s.sea)) keepShore(s); return { ok: !why, why, events: why ? [] : ev };
 }
 
 // ---------------------------------------------------------------- what needs the player next
@@ -1173,8 +1307,8 @@ function todo(s) {
   if (s.event) o.push({ type: 'event', id: s.event.id, text: s.event.title });
   if (s.ambition.offers) o.push({ type: 'ambition', text: 'Choose an ambition' });
   for (const f of s.offers) o.push({ type: 'offer', id: f.id, text: f.type === 'demand' ? `The ${s.players[f.from].name} makes a demand` : `The ${s.players[f.from].name} has an offer` });
-  if (mine.length && !pl.craft.study && Object.keys(DATA.crafts).some(c => canStudy(s, p, c))) o.push({ type: 'study', text: 'Choose research' });
-  for (const t of mine) if (!t.build) o.push({ type: 'build', id: t.id, text: `Choose what ${t.name} builds` });
+  const rest = DATA.turns - s.turn + 1, late = s.turn >= T.closing; if (mine.length && !pl.craft.study && Object.keys(DATA.crafts).some(c => canStudy(s, p, c)) && (!late || studies(s, p).some(c => c.ok && c.turns <= rest))) o.push({ type: 'study', text: 'Choose research' });
+  for (const t of mine) if (!t.build && (!late || options(s, t.id).some(c => c.ok && c.turns <= rest && (c.id === 'homes' || (c.kind === 'work' && !c.ongoing) || (c.kind === 'unit' && pl.war.length))))) o.push({ type: 'build', id: t.id, text: `Choose what ${t.name} builds` });
   const occ = occupancy(s), us = [];
   for (const u of s.units) if (u.owner === p && !u.asleep && u.order === null) {
     const n = info(s, u).name;
@@ -1188,7 +1322,7 @@ function todo(s) {
   o.push({ type: 'end', text: s.turn >= DATA.turns ? 'Finish the game' : 'End turn' }); return o;
 }
 
-const STIRS = ['meet', 'war', 'deal', 'offer', 'built', 'study', 'capture', 'bare', 'stranded', 'beached', 'claim', 'discovery', 'ambition', 'ambitiondone', 'moved', 'over'];
+const STIRS = ['meet', 'war', 'deal', 'offer', 'built', 'study', 'capture', 'bare', 'stranded', 'beached', 'claim', 'discovery', 'ambition', 'ambitiondone', 'moved', 'over', 'threat', 'shore'];
 /** True when nothing needs the player and nothing has just happened that is worth a look, so turns may run on. */
 function quiet(s) {
   if (s.over || s.stir >= s.turn || todo(s).length > 1) return false; const left = nextEbb(s), me = s.players[s.you]; if (left && left <= 2) return false;
@@ -1228,8 +1362,8 @@ function tell(s, e) {
   }
 }
 function endTurn(s) {
-  const ev = []; for (const pl of s.players) if (pl.id !== s.you && pl.alive && !s.over) aiTurn(s, pl.id, ev);
-  if (!s.over) world(s, ev); freshEvent(s); if (ev.some(e => (e.seen && STIRS.includes(e.type)) || e.lost)) s.stir = s.turn; note(s, ev); return ev;
+  fill(s); const began = s.turn, was = expect(s), ev = []; for (const pl of s.players) if (pl.id !== s.you && pl.alive && !s.over) aiTurn(s, pl.id, ev);
+  if (!s.over) world(s, ev); explain(s, was, ev); record(s, ev, began); if (s.over) keepShore(s); freshEvent(s); if (ev.some(e => (e.seen && STIRS.includes(e.type)) || e.lost)) s.stir = s.turn; note(s, ev); return ev;
 }
 function economy(s, pl, ev) {
   const p = pl.id, me = p === s.you, inc = income(s, p); pl.salt += inc.salt;
@@ -1268,13 +1402,13 @@ function world(s, ev) {
   if (s.over) return;
   for (const u of s.units) if (!u.acted && u.hp < 10) { const q = s.tiles[u.i]; u.hp = Math.min(10, u.hp + (q.town !== null ? 3 : q.owner === u.owner ? 2 : 1) + (NB[u.i].some(j => { const m = unitAt(s, j); return m && m.kind === 'tender' && m.owner === u.owner; }) ? 3 : 0) + (perk(s, u.owner, 'mend') ? 2 : 0)); }
   for (const t of s.towns) if (t.hit < s.turn) t.hp = Math.min(maxHp(t), t.hp + T.townMend);
-  const fell = DATA.ebbs.includes(s.turn); if (fell) { ebb(s, ev); checkAmbition(s, ev, true); s.waiting.push({ when: 'fall' }); }
+  const fell = DATA.ebbs.includes(s.turn); if (fell) { keepShore(s); ebb(s, ev); checkAmbition(s, ev, true); s.waiting.push({ when: 'fall' }); }
   for (const q of s.tiles) if (q.ground === 'mud' && s.turn - q.bared >= (q.owner >= 0 && is(s, q.owner, 'egypt') ? A.floodTurns : DATA.mudTurns)) q.ground = q.bed;
   if (s.turn >= DATA.turns) { finish(s, standing(s).find(q => s.players[q.p].alive).p, 'power', ev); return; }
   s.turn++; s.lead = standing(s)[0].p; if (fell || s.turn === 2) offerAmbitions(s, ev);
   if (fell) for (const pl of s.players) if (pl.alive && pl.id !== s.you && rnd(s) < DATA.levels[s.level].find) { const k = ['stake', 'trade', 'mend', 'study', 'buy'].filter(q => !pl.perks.includes(q)); if (k.length) pl.perks.push(k[ri(s, k.length)]); }
   for (const pl of s.players) { pl.deals = pl.deals.filter(d => d.until > s.turn); if (s.turn % 3 === 0) { pl.mood = pl.mood.map(m => m - Math.sign(m)); pl.shore = pl.shore.map(m => m - Math.sign(m)); } }
-  s.offers = s.offers.filter(o => o.until > s.turn && (o.type === 'demand' ? s.players[o.from].alive && !atWar(s, o.from, s.you) : !offerBar(s, o.from, s.you, o.type))); refreshStance(s);
+  s.offers = s.offers.filter(o => o.until > s.turn && (o.type === 'demand' ? s.players[o.from].alive && !atWar(s, o.from, s.you) && !(o.shore && !o.tiles.some(i => shoreTile(s, i) && s.tiles[i].owner < 0)) : !offerBar(s, o.from, s.you, o.type))); refreshStance(s);
   for (const u of s.units) { u.top = u.moves = maxMoves(s, u); u.acted = false; u.ran = 0; }
   for (const pl of s.players) if (pl.alive) look(s, pl.id, ev);
   const me = s.players[s.you];
@@ -1284,7 +1418,9 @@ function world(s, ev) {
   }
   for (const e of ev) if (e.type === 'meet' && (e.a === s.you || e.b === s.you)) s.waiting.push({ when: 'meet', rival: e.p, i: null });
   while (s.waiting.length > 3) s.waiting.shift();
-  if (!s.event) { const w = s.waiting.shift(); if (w) openEvent(s, [w.when], w.when === 'meet' ? { rival: w.rival } : {}, ev); if (!s.event && s.turn >= s.nextEvent) openEvent(s, s.turn < 12 ? ['start'] : ['turn', 'start'], {}, ev); }
+  if (s.turn >= T.closing) { s.event = null; s.waiting = []; s.ambition.offers = null; s.offers = s.offers.filter(o => o.type === 'truce'); }
+  else if (!s.event) { const w = s.waiting.shift(); if (w) openEvent(s, [w.when], w.when === 'meet' ? { rival: w.rival } : {}, ev); if (!s.event && s.turn >= s.nextEvent) openEvent(s, s.turn < 12 ? ['start'] : nextEbb(s) ? ['turn', 'start'] : ['turn', 'start', 'fall'], {}, ev); }
+  if (s.turn === T.closing) { const z = standing(s).filter(q => s.players[q.p].alive), me0 = z.find(q => q.p === s.you), o = z.find(q => q.p !== s.you); if (me0 && o) { const g = me0.total - o.total; ev.push({ type: 'threat', p: o.p, i: null, text: `${DATA.turns - s.turn + 1} turns left. ${g > 0 ? `You lead the ${s.players[o.p].name} by ${g} Power.` : g < 0 ? `The ${s.players[o.p].name} leads you by ${-g} Power.` : `You and the ${s.players[o.p].name} are level.`} Taking a city now swings the most.`, seen: true }); } }
   checkAmbition(s, ev);
   const left = nextEbb(s); if (left && left <= 3) ev.push({ type: 'ebbsoon', in: left, seen: true });
 }
@@ -1320,7 +1456,7 @@ function aiTurn(s, p, ev) {
     else go(s, p, { type: 'answer', town: t.id, choice: 'dig' }, ev);
   }
   if (!pl.craft.study) pl.craft.study = aiStudy(s, p, mind);
-  aiEvent(s, p, lvl, ev); aiTalk(s, p, mind, lvl, ev); aiDemand(s, p, lvl, ev); aiStake(s, p, mind, lvl, ev);
+  if (s.turn < T.closing) aiEvent(s, p, lvl, ev); aiTalk(s, p, mind, lvl, ev); if (s.turn < T.closing - 2) aiDemand(s, p, lvl, ev); aiPress(s, p, mind, lvl, ev); aiStake(s, p, mind, lvl, ev);
   aiUnits(s, p, mind, ev, memo); if (s.over || !pl.alive) return;
   for (const t of townsOf(s, p)) {
     const hot = danger(s, t) > 0;
@@ -1381,11 +1517,13 @@ function aiTalk(s, p, mind, lvl, ev) {
   const pl = s.players[p], m = might(s, p); if (pl.plan >= 0 && !atWar(s, p, pl.plan)) pl.plan = -1;
   for (const q of pl.met) {
     if (!s.players[q].alive) continue; const st = pl.stance[q], n = might(s, q), bar = k => offerBar(s, p, q, k), offer = k => go(s, p, { type: 'offer', to: q, kind: k }, ev);
-    if (atWar(s, p, q)) { if (pl.plan < 0 || gateOf(s, q)) pl.plan = q; if (!(gateOf(s, q) && m > n * 0.5) && (m < n * 0.6 || s.turn - pl.warAt[q] > 14) && rnd(s) < 0.3) offer('truce'); continue; }
+    if (atWar(s, p, q)) { if (pl.plan < 0 || gateOf(s, q)) pl.plan = q; const long = s.turn - pl.warAt[q] > 14; if (!(gateOf(s, q) && m > n * 0.5) && ripe(s, p, q) && s.turn >= pl.waits[q] && (edgeOf(s, p, q) < -10 || long) && rnd(s) < 0.3) { if (q !== s.you) offer('truce'); else if (!s.offers.some(o => o.from === p)) askPeace(s, p, ev); } continue; }
     const gate = gateOf(s, q), close = !!gate || s.towns.some(t => t.owner === q && pl.seen[t.i] && townsOf(s, p).some(k => dist(k.i, t.i) <= 13));
     const itch = -st * 0.6 + mind.war * 45 * lvl.war + (gate ? (gate.has.includes('gate2') ? 45 : 20) : 0) + clamp((m / (n + 6) - 1) * 25, -40, 35) + (s.lead === q ? 2 : 0);
     const provoked = pl.mood[q] <= -25;
-    if (!bar('war') && s.turn > 16 && (q !== s.you || s.turn >= lvl.warFrom || provoked) && close && pl.war.length < (gate ? 2 : 1) && m > (gate ? 10 : 14) && itch > (gate ? 20 : 36) && rnd(s) < (gate ? 0.5 : 0.3 * lvl.war)) { startWar(s, p, q, ev); pl.plan = q; continue; }
+    if (!bar('war') && s.turn > 16 && (q !== s.you || s.turn >= lvl.warFrom || provoked) && close && pl.war.length < (gate ? 2 : 1) && m > (gate ? 10 : 14) && itch > (gate ? 20 : 36) && rnd(s) < (gate ? 0.5 : 0.3 * lvl.war)) {
+      if (q === s.you && !(s.turn - pl.warnAt >= (gate && s.level !== 'calm' ? 1 : lvl.warn) && s.turn - pl.warnAt <= lvl.warn + 8)) { if (s.turn - pl.warnAt > lvl.warn + 8) { pl.warnAt = s.turn; const c = townsOf(s, p).sort((x, y) => Math.min(...townsOf(s, q).map(t => dist(t.i, x.i))) - Math.min(...townsOf(s, q).map(t => dist(t.i, y.i))))[0]; ev.push({ type: 'threat', p, i: c && pl.met.includes(q) && s.players[q].seen[c.i] ? c.i : null, text: `The ${pl.name} is gathering its army and may declare war on you. A gift or a trade deal could calm them.`, seen: true }); } continue; }
+      startWar(s, p, q, ev); pl.plan = q; continue; }
     if (!bar('trade') && st + mind.trade * 18 > 4 && rnd(s) < 0.12 + mind.trade * 0.12) offer('trade'); else if (!bar('shore') && st > 0 && s.turn >= T.shoreFrom && mind.war < 0.7 && rnd(s) < 0.06) offer('shore'); else if (!bar('open') && st > 22 && rnd(s) < 0.05) offer('open');
   }
 }
@@ -1438,6 +1576,7 @@ function aiFight(s, p, u, d, mind, ev, taken) {
     if (b) { if (b[0] !== u.i) step(s, u, spread(s, u, occ), b[0], ev); if (targetsOf(s, u).includes(b[1])) { strike(s, u, b[1], ev); if (d.trait === 'hitrun') rideOff(s, u, foes, ev); return; } }
   }
   if (d.trait === 'legion' && !home && !fortBar(s, u) && (foes.some(x => dist(x.i, u.i) <= 3) || foeT.some(t => dist(t.i, u.i) <= 3) || (s.tiles[u.i].owner === p && s.tiles.some(q => q.owner >= 0 && q.owner !== p && near(u.i, 4).some(j => s.tiles[j] === q))))) { go(s, p, { type: 'fort', unit: u.id }, ev); return; }
+  if (u.moves > 0 && musterAt(s, p, u, d, ev)) return;
   if (u.moves <= 0 || home) { if (u.moves <= 0 || guard(s, home) === u) return; }   // the unit in a city stays to guard it
   const sp = spread(s, u, occ);
   if (d.land) {
@@ -1466,10 +1605,10 @@ function raisePeaks(s, st) {
 }
 function newGame(o) {
   o = o || {}; const seed = (Number(o.seed) || 1) >>> 0, people = has(DATA.peoples, o.people) ? o.people : 'crimson', level = has(DATA.levels, o.level) ? o.level : 'fair';
-  const s = { v: 2, seed, rng: (Math.imul(seed, 2654435761) + 12345) >>> 0, level, turn: 1, sea: 0, W: W0, H: H0, you: 0, over: null, tiles: [], players: [], towns: [], units: [], offers: [], log: [], names: [], lead: -1, nextId: 1, stakes: {}, event: null, told: [], past: (Array.isArray(o.seenEvents) ? o.seenEvents : []).filter(e => typeof e === 'string' && has(DATA.events, e)).slice(-60), lastEvent: -9, waiting: [], nextEvent: 3, ambition: { offers: null, active: null }, aimed: [], stir: 1 };
+  const s = { v: 2, seed, rng: (Math.imul(seed, 2654435761) + 12345) >>> 0, level, turn: 1, sea: 0, W: W0, H: H0, you: 0, over: null, tiles: [], players: [], towns: [], units: [], offers: [], log: [], names: [], lead: -1, nextId: 1, stakes: {}, event: null, told: [], past: (Array.isArray(o.seenEvents) ? o.seenEvents : []).filter(e => typeof e === 'string' && has(DATA.events, e)).slice(-60), lastEvent: -9, waiting: [], nextEvent: 3, ambition: { offers: null, active: null }, aimed: [], stir: 1, pressAt: -99, story: { moments: [], shores: [] } };
   const m = makeMap(s), site = m.site.slice(), ids = pickRivals(s, people); s.tiles = m.tiles; depth(s);
   for (let k = 3; k > 0; k--) { const j = ri(s, k + 1), x = site[k]; site[k] = site[j]; site[j] = x; }
-  ids.forEach((id, p) => s.players.push({ id: p, people: id, name: DATA.peoples[id].name, salt: T.startSalt + (p ? DATA.levels[level].salt : 0), craft: { study: null, done: [], stock: T.startLore }, perks: [], tally: { loot: 0, built: 0, wins: 0, won: 0, works: 0 }, shore: [0, 0, 0, 0], pushed: [0, 0, 0, 0], vexed: [], demanded: -9, met: [], stance: [0, 0, 0, 0], mood: [0, 0, 0, 0], asked: [0, 0, 0, 0], warAt: [0, 0, 0, 0], plan: -1, deals: [], war: [], alive: true, home: null, seen: new Array(N).fill(0) }));
+  ids.forEach((id, p) => s.players.push({ id: p, people: id, name: DATA.peoples[id].name, salt: T.startSalt + (p ? DATA.levels[level].salt : 0), craft: { study: null, done: [], stock: T.startLore }, perks: [], tally: { loot: 0, built: 0, wins: 0, won: 0, works: 0 }, shore: [0, 0, 0, 0], pushed: [0, 0, 0, 0], vexed: [], demanded: -9, scars: [0, 0, 0, 0], waits: [0, 0, 0, 0], quarrel: null, warnAt: -99, pressed: -99, met: [], stance: [0, 0, 0, 0], mood: [0, 0, 0, 0], asked: [0, 0, 0, 0], warAt: [0, 0, 0, 0], plan: -1, deals: [], war: [], alive: true, home: null, seen: new Array(N).fill(0) }));
   ids.forEach((id, p) => { if (id === 'inca') raisePeaks(s, site[p]); });
   ids.forEach((id, p) => { addUnit(s, p, 'barge', site[p]); const j = NB[site[p]].find(q => s.tiles[q].elev >= 0 && s.tiles[q].ground !== 'crag'); if (j !== undefined) addUnit(s, p, 'wader', j); });
   refreshStance(s); for (let p = 0; p < 4; p++) look(s, p, null); return s;
@@ -1477,7 +1616,7 @@ function newGame(o) {
 
 /** Merged data for a unit, a unit's number, or a kind of unit owned by `player`. */
 function unitInfo(s, u, p) { if (typeof u === 'number') u = unitOf(s, u); if (u && typeof u === 'object') return s.players[u.owner] && info(s, u) || null; const pl = s.players[p === undefined ? s.you : p]; return pl && has(DATA.units, u) ? TROOPS[pl.people][u] : null; }
-const Core = { DATA, newGame, act, reach, targets, path, preview, options, studies: s => studies(s, s.you), yields, income, siteScore: siteInfo, todo, claims, stakeCost: (s, i) => idx(i) ? stakeCost(s, s.you, i) : 0, starts, quiet, bestBuys, leans, standing, near, dist, isSea, willBare,
+const Core = { DATA, newGame, act, reach, targets, path, preview, options, studies: s => studies(s, s.you), yields, income, siteScore: siteInfo, todo, claims, story, stakeCost: (s, i) => idx(i) ? stakeCost(s, s.you, i) : 0, starts, quiet, bestBuys, leans, standing, near, dist, isSea, willBare,
   // read-only additions to the brief
   nextEbb, unitInfo, fortBar: (s, id) => { const u = unitOf(s, id); return u ? fortBar(s, u) : 'Choose a unit.'; }, answers, coastSites, reasons, offerBar, unitAt, townOf, unitOf, maxMoves: fullMoves, craftCost: (s, id) => has(DATA.crafts, id) ? craftCost(s, s.you, id) : 0, radius, maxHp,
   buyCost: (s, id) => { const t = townOf(s, id); return t && t.build && t.build.kind !== 'work' ? buyCost(s, t.owner, t.build) : 0; },
