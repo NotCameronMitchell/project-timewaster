@@ -99,7 +99,7 @@ const DATA = {
     { id: 'stars', name: 'Star Charts', tier: 3, cost: 165, needs: ['schooling', 'survey'], gives: ['tower', 'archive'], blurb: 'Unlocks the Observatory and the Deep Archive.' },
     { id: 'roads', name: 'Mountain Roads', tier: 3, cost: 155, needs: ['survey', 'carpentry'], gives: ['causeway'], blurb: 'Units can cross mountains. Unlocks the Grand Causeway.' },
     { id: 'domes', name: 'Dome Building', tier: 3, cost: 190, needs: ['trade', 'stonecutting'], gives: ['dome'], blurb: 'Unlocks the Copper Dome.' },
-    { id: 'gate', name: 'Sea Gate Plans', tier: 3, cost: 235, needs: ['stars', 'roads'], gives: ['gate1', 'gate2', 'gate3'], blurb: 'Unlocks the Sea Gate. Finish all three stages to win.' }
+    { id: 'gate', name: 'Sea Gate Plans', tier: 3, cost: 250, needs: ['stars', 'roads'], gives: ['gate1', 'gate2', 'gate3'], blurb: 'Unlocks the Sea Gate. Finish all three stages to win.' }
   ]),
   peoples: by([
     { id: 'crimson', name: 'Roman Empire', colour: '#d63b34', emblem: 'laurel', blurb: 'Strong armies that move fast at home and press their borders outward.',
@@ -155,7 +155,7 @@ const DATA = {
   levels: {
     calm: { yield: 0.68, lore: 0.6, army: 0.45, war: 0.35, stake: 0.3, find: 0.4, salt: 0, first: 1, each: 10, warFrom: 25 },
     fair: { yield: 0.92, lore: 0.86, army: 0.9, war: 0.9, stake: 1.1, find: 0.6, salt: 0, first: 2, each: 10, warFrom: 18 },
-    rough: { yield: 0.96, lore: 0.92, army: 1, war: 1.2, stake: 1.4, find: 0.8, salt: 20, first: 2, each: 9, warFrom: 0 }
+    rough: { yield: 1.1, lore: 1, army: 1.1, war: 1.3, stake: 1.5, find: 0.8, salt: 20, first: 2, each: 9, warFrom: 0 }
   },
   answers: by([
     { id: 'follow', name: 'Move to the coast', blurb: 'Move up to 3 tiles to the new shore, where the mud dries at once. Costs 1 citizen and one building.' },
@@ -221,8 +221,6 @@ const DATA = {
     { id: 'bones', when: 'fall', title: 'Bones of a giant', text: 'The mud has given up the bones of a creature longer than any ship.', choices: [{ text: 'Let scholars study it', do: { lore: 24 } }, { text: 'Charge visitors to see it', do: { boon: ['salt', 3, 12] } }] },
     { id: 'saltwind', when: 'fall', title: 'Salt on the wind', text: 'Dry salt from the new land is blowing across the fields of {city}.', choices: [{ text: 'Cover the fields', do: { salt: -14, boon: ['food', 1, 12] } }, { text: 'Collect the salt', do: { food: -6, salt: 26 } }] },
     { id: 'oldroad', when: 'fall', title: 'A road from the sea', text: 'A paved road climbs out of the mud and stops at {city}. No one knows where it once led.', choices: [{ text: 'Follow it', do: { reveal: 8 } }, { text: 'Repair it for trade', do: { work: -10, boon: ['salt', 3, 15] } }] },
-    { id: 'fever', when: 'turn', title: 'Fever in the lower town', text: 'Sickness is spreading near the wells of {city}.', choices: [{ text: 'Pay for clean water', do: { salt: -20 } }, { text: 'Close the wells and wait', do: { food: -10 } }, { text: 'Send for scholars', do: { lore: -14 } }] },
-    { id: 'festival', when: 'turn', title: 'A day without work', text: 'The people of {city} ask for one day to celebrate the harvest.', choices: [{ text: 'Give them a feast', do: { salt: -12, food: 14 } }, { text: 'Keep working', do: { work: 12 } }] },
     { id: 'inventor', when: 'turn', title: 'The water wheel', text: 'A young builder has made a wheel that turns with the stream. It might be useful, or it might not last.', choices: [{ text: 'Build ten of them', do: { salt: -18, boon: ['work', 3, 14] } }, { text: 'Study the first one', do: { lore: 12 } }] },
     { id: 'merchants', when: 'turn', title: 'Merchants at the gate', text: 'A caravan offers a good price for the food in your stores.', choices: [{ text: 'Sell', do: { food: -10, salt: 30 } }, { text: 'Buy their tools instead', do: { salt: -16, work: 22 } }, { text: 'Send them on their way', do: {} }] },
     { id: 'deserters', when: 'turn', title: 'Soldiers without a flag', text: 'A company of soldiers asks for bread and somewhere to belong.', choices: [{ text: 'Take them in', do: { food: -8, unit: 'spear' } }, { text: 'Settle them as farmers', do: { salt: -14, pop: 1 } }, { text: 'Turn them away', do: { lore: 4 } }] },
@@ -230,7 +228,6 @@ const DATA = {
     { id: 'teacher', when: 'turn', title: 'The travelling teacher', text: 'A famous teacher will stay in one of your cities if you can keep her.', choices: [{ text: 'Give her a house and a hall', do: { salt: -20, boon: ['lore', 3, 14] } }, { text: 'Ask her for one lecture', do: { lore: 12 } }] },
     { id: 'surveycrew', when: 'turn', title: 'Restless surveyors', text: 'Your surveyors have measured the shallows and are sure of their figures. They want to act on them.', choices: [{ text: 'Send them out with markers', do: { salt: -10, stake: 4 } }, { text: 'Write the figures down', do: { lore: 12 } }] },
     { id: 'orchard', when: 'turn', title: 'Wild orchard', text: 'Fruit trees have spread over the slopes near {city} with nobody to tend them.', choices: [{ text: 'Tend them', do: { work: -8, boon: ['food', 2, 18] } }, { text: 'Cut them for timber', do: { work: 16 } }] },
-    { id: 'claimants', when: 'turn', title: 'Whose field is it?', text: 'Two families both hold old deeds to the same field in {city}.', choices: [{ text: 'Divide it fairly', do: { food: 8 } }, { text: 'Buy it for the city', do: { salt: -14, boon: ['food', 2, 15] } }] },
     { id: 'lights', when: 'turn', title: 'Lights offshore', text: 'For three nights, lights have moved on the water where no ship should be.', choices: [{ text: 'Send someone to look', do: { salt: -8, reveal: 7 } }, { text: 'Post more guards', do: { work: -8, unit: 'spear' } }] }
   ]),
   // what each empire admires or resents in you, and what it may come to ask for
@@ -266,7 +263,7 @@ const DATA = {
     { id: 'war', name: 'Declare war', blurb: 'Cancels every deal between you and lets both sides attack.' }
   ]),
   abilities: { roadMove: 1, armyCost: 0.88, shipMove: 1, shipAttack: 1.25, coastGold: 2, groundGold: 1, chargeMin: 3, charge: 1.25, fort: 1.4, fortGap: 3, legion: 1.25, port: 1.3, flood: 1.3, steppeFood: 1, terraceFood: 2, terraceWork: 1, lakeFood: 2, siegeCost: 0.7, wallGold: 2, studyOff: 0.03, studyMax: 0.3, metGold: 1, floodTurns: 1, siltFood: 1, siltGold: 1, waterFood: 2, canalCost: 15, dealGold: 4, marketLore: 3 },
-  tune: { shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, wonGold: 10, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.36, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
+  tune: { shoreFrom: 6, stakeReach: 4, stakeMax: 2, stakeBase: 6, stakeStep: 4, supply: 4, supplyFor: 6, spurOff: 0.35, startLore: 8, eat: 2, growBase: 8, growPer: 4, growCurve: 0.7, bareClaim: 3, newLandSite: 3, capitalLoot: 80, bareGold: 4, wonGold: 10, bareLore: 2, coastSite: 9, startSalt: 40, tradeGold: 3, townUpkeep: 0.8, townCrowd: 0.42, settlerStep: 5, freeUnits: 2, unitsPerTown: 1, armyCrowd: 0.06, buyBase: 10, buyRate: 2, townHp: 16, wallHp: 8, townMend: 2,
     power: { pop: 3, land: 1, newLand: 5, tier: 3, great: 20, gate: 10, home: 20 } }
 };
 const A = DATA.abilities, T = DATA.tune, W0 = 30, H0 = 22, GOODS = ['food', 'work', 'salt', 'lore'], LEANS = ['balanced', 'food', 'work', 'salt', 'lore'];
@@ -594,7 +591,7 @@ function moveAlong(s, u, route, ev) { // walks as far as moves allow; returns th
 function loot(s, u, ev) {
   const q = s.tiles[u.i], f = q.find && DATA.finds[q.find]; if (!f || !f.once || q.elev < s.sea) return;
   const pl = s.players[u.owner], me = u.owner === s.you, who = info(s, u).name; q.find = null; pl.tally.loot++;
-  if (me && openEvent(s, [f.id], { i: u.i, unit: u.id }, ev)) return;
+  if (me && s.turn - s.lastEvent > 2 && openEvent(s, [f.id], { i: u.i, unit: u.id }, ev)) return;
   const n = Math.round((f.once === 'salt' ? 25 + s.turn : 14 + s.turn * 0.7) * (me ? 1 : DATA.levels[s.level].find));
   if (f.once === 'salt') pl.salt += n; else pl.craft.stock += n;
   ev.push({ type: 'find', i: u.i, find: f.id, owner: u.owner, reward: { [f.once]: n }, seen: me, text: f.once === 'salt' ? `${who} recovered ${n} gold from a shipwreck.` : `${who} found ${n} knowledge in an old ruin.` });
@@ -637,7 +634,7 @@ function freeStakes(s, p, c, n) {
 /** The next shoreline as the player knows it. by -1: nobody, or a tie. */
 function claims(s) {
   if (!nextEbb(s)) return []; const p = s.you, seen = s.players[p].seen, m = shoreline(s, p), o = [];
-  for (let i = 0; i < N; i++) if (seen[i] && shoreTile(s, i)) {
+  for (let i = 0; i < N; i++) if (seen[i] && shoreTile(s, i) && (s.turn >= T.shoreFrom || (s.stakes[i] && s.stakes[i][p]))) {   // before staking opens, only your own markers show
     const own = s.tiles[i].owner, v = m[i] || [0, 0, 0, 0], by = own >= 0 ? own : leads(v), why = stakeBar(s, p, i, m);
     o.push({ i, by, rivals: own >= 0 ? [] : [0, 1, 2, 3].filter(q => q !== by && v[q] > 0), strength: own >= 0 ? 9 : Math.max(...v), mine: own === p ? 9 : v[p], held: own >= 0, staked: s.stakes[i] ? s.stakes[i].slice() : null, stakeCost: stakeCost(s, p, i), ok: !why, why });
   }
@@ -690,10 +687,10 @@ function store(t, n) { // add to or take from a city's industry
 /** Start a discovery of one of these kinds for the player. False when there is none to tell. */
 function openEvent(s, kinds, c, ev) {
   if (s.event || s.over) return false; const p = s.you, t = c.i === undefined || c.i === null ? townOf(s, s.players[p].home) || townsOf(s, p)[0] : foot(s, p, c.i); if (!t || t.owner !== p) return false;
-  const l = Object.values(DATA.events).filter(e => kinds.includes(e.when) && !s.told.includes(e.id)); if (!l.length) return false; const e = l[ri(s, l.length)], R = s.players[c.rival];
+  let l = Object.values(DATA.events).filter(e => kinds.includes(e.when) && !s.told.includes(e.id)); if (!l.length) return false; const fresh = l.filter(e => !s.past.includes(e.id)); if (fresh.length) l = fresh; const e = l[ri(s, l.length)], R = s.players[c.rival];
   const say = x => x.replace(/{city}/g, t.name).replace(/{rival}/g, R ? R.name : 'other empire'); s.told.push(e.id);
   s.event = { id: e.id, title: e.title, text: say(e.text), i: c.i === undefined ? null : c.i, town: t.id, unit: c.unit === undefined ? null : c.unit, rival: c.rival === undefined ? null : c.rival, choices: e.choices.map((q, n) => ({ id: n, text: say(q.text), effect: '', ok: true, why: '' })) };
-  s.nextEvent = s.turn + (nextEbb(s) ? 4 : 2) + ri(s, 2); freshEvent(s); ev.push({ type: 'discovery', id: e.id, i: s.event.i === null ? t.i : s.event.i, text: e.title + '.', seen: true }); return true;
+  s.nextEvent = s.turn + (nextEbb(s) ? 5 : 3) + ri(s, 2); s.lastEvent = s.turn; freshEvent(s); ev.push({ type: 'discovery', id: e.id, i: s.event.i === null ? t.i : s.event.i, text: e.title + '.', seen: true }); return true;
 }
 /** Costs and limits follow the state of the game, so they are worked out again after every action. */
 function freshEvent(s) {
@@ -1470,7 +1467,7 @@ function raisePeaks(s, st) {
 }
 function newGame(o) {
   o = o || {}; const seed = (Number(o.seed) || 1) >>> 0, people = has(DATA.peoples, o.people) ? o.people : 'crimson', level = has(DATA.levels, o.level) ? o.level : 'fair';
-  const s = { v: 2, seed, rng: (Math.imul(seed, 2654435761) + 12345) >>> 0, level, turn: 1, sea: 0, W: W0, H: H0, you: 0, over: null, tiles: [], players: [], towns: [], units: [], offers: [], log: [], names: [], lead: -1, nextId: 1, stakes: {}, event: null, told: [], waiting: [], nextEvent: 3, ambition: { offers: null, active: null }, aimed: [], stir: 1 };
+  const s = { v: 2, seed, rng: (Math.imul(seed, 2654435761) + 12345) >>> 0, level, turn: 1, sea: 0, W: W0, H: H0, you: 0, over: null, tiles: [], players: [], towns: [], units: [], offers: [], log: [], names: [], lead: -1, nextId: 1, stakes: {}, event: null, told: [], past: (Array.isArray(o.seenEvents) ? o.seenEvents : []).filter(e => typeof e === 'string' && has(DATA.events, e)).slice(-60), lastEvent: -9, waiting: [], nextEvent: 3, ambition: { offers: null, active: null }, aimed: [], stir: 1 };
   const m = makeMap(s), site = m.site.slice(), ids = pickRivals(s, people); s.tiles = m.tiles; depth(s);
   for (let k = 3; k > 0; k--) { const j = ri(s, k + 1), x = site[k]; site[k] = site[j]; site[j] = x; }
   ids.forEach((id, p) => s.players.push({ id: p, people: id, name: DATA.peoples[id].name, salt: T.startSalt + (p ? DATA.levels[level].salt : 0), craft: { study: null, done: [], stock: T.startLore }, perks: [], tally: { loot: 0, built: 0, wins: 0, won: 0, works: 0 }, shore: [0, 0, 0, 0], pushed: [0, 0, 0, 0], vexed: [], demanded: -9, met: [], stance: [0, 0, 0, 0], mood: [0, 0, 0, 0], asked: [0, 0, 0, 0], warAt: [0, 0, 0, 0], plan: -1, deals: [], war: [], alive: true, home: null, seen: new Array(N).fill(0) }));
