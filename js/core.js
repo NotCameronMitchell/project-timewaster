@@ -616,7 +616,7 @@ function termsFor(s, a, b) {
   o.salt = Math.min(s.players[payer].salt, Math.round((o.tiles.length ? 8 : 16) + s.turn * 0.5)); return o.salt || o.tiles.length ? o : null;
 }
 function termText(s, k) { const l = []; if (k.town !== null && townOf(s, k.town)) l.push(`the city of ${townOf(s, k.town).name}`); if (k.salt) l.push(`${k.salt} gold`); if (k.tiles.length) l.push(`${k.tiles.length} border tile${k.tiles.length > 1 ? 's' : ''}`); return l.join(' and '); }
-const termBar = (s, k) => !k ? '' : s.players[k.payer].salt < k.salt ? (k.payer === s.you ? `You need ${k.salt} gold.` : 'They can no longer pay.') : k.town !== null && !(townOf(s, k.town) && townOf(s, k.town).owner === k.payer) ? 'That city has changed hands.' : '';
+const termBar = (s, k) => !k ? '' : s.players[k.payer].salt < k.salt ? (k.payer === s.you ? `You need ${k.salt} gold and have ${s.players[s.you].salt}.` : 'They can no longer pay.') : k.town !== null && !(townOf(s, k.town) && townOf(s, k.town).owner === k.payer) ? 'That city has changed hands.' : '';
 function payTerms(s, k, ev) {
   if (!k) return; const A = s.players[k.payer], B = s.players[k.to]; A.salt -= k.salt; B.salt += k.salt; for (const i of k.tiles) if (s.tiles[i].owner === k.payer && s.tiles[i].town === null) { s.tiles[i].owner = k.to; s.tiles[i].by = null; }
   const t = k.town !== null && townOf(s, k.town); if (t) {
@@ -633,19 +633,20 @@ function askPeace(s, p, ev) {
 }
 function record(s, ev, when) { // the moments worth remembering when the game is over
   const L = s.story.moments, you = s.you, add = (text, i, w) => L.push({ w: w || 3, turn: when || s.turn, text, i: i === undefined || i === null ? null : i }), N0 = p => p === you ? 'You' : 'The ' + s.players[p].name, n0 = p => p === you ? 'you' : 'the ' + s.players[p].name;
+  const known = p => p === you || s.players[you].met.includes(p);
   for (const e of ev) switch (e.type) {
     case 'found': if (e.owner === you) { const n = townsOf(s, you).length; if (n === 1) add(`You founded ${e.name}, your capital.`, e.i, 9); else add(`You founded ${e.name}.`, e.i, n === 2 || n === 5 ? 4 : 1); } break;
     case 'meet': if (e.a === you || e.b === you) add(`You met the ${s.players[e.p].name}.`, null, L.some(m => m.text.startsWith('You met')) ? 3 : 8); break;
-    case 'war': if (e.seen) add(`${N0(e.a)} declared war on ${n0(e.b)}.`, null, e.a === you || e.b === you ? 8 : 1); break;
+    case 'war': if (e.seen && known(e.a) && known(e.b)) add(`${N0(e.a)} declared war on ${n0(e.b)}.`, null, e.a === you || e.b === you ? 8 : 1); break;
     case 'deal': if (e.seen && e.deal === 'truce') add(`${N0(e.a)} and ${n0(e.b)} made peace.`, null, 4); break;
-    case 'capture': if (e.seen) add(`${N0(e.by)} captured ${e.name}${e.capital ? ', a capital' : ''}.`, e.i, e.capital ? 9 : e.by === you || e.from === you ? 7 : 2); break;
+    case 'capture': if (e.seen && known(e.by)) add(`${N0(e.by)} captured ${e.name}${e.capital ? ', a capital' : ''}.`, e.i, e.capital ? 9 : e.by === you || e.from === you ? 7 : 2); break;
     case 'bare': { const c = ev.find(x => x.type === 'claim' && x.p === you); add(`The sea fell and bared ${e.tiles.length} tiles. ${c ? `You gained ${c.tiles} of them.` : 'You gained none of them.'}`, e.tiles.length ? e.tiles[0] : null, c && c.tiles >= e.tiles.length * 0.3 ? 7 : 5); break; }
     case 'ambitiondone': if (e.done) add(`You achieved your ambition: ${e.name}.`, e.i, 5); break;
-    case 'built': if (e.kind === 'work') { const w = DATA.works[e.id]; if (w.great || w.gate) add(`${e.owner === you ? 'You' : 'The ' + s.players[e.owner].name} finished ${w.name} in ${e.name}.`, e.i, e.owner === you ? 6 : w.gate ? 5 : 2); } break;
+    case 'built': if (e.kind === 'work') { const w = DATA.works[e.id]; if ((w.great || w.gate) && known(e.owner)) add(`${e.owner === you ? 'You' : 'The ' + s.players[e.owner].name} finished ${w.name} in ${e.name}.`, e.i, e.owner === you ? 6 : w.gate ? 5 : 2); } break;
     case 'moved': if (e.seen && !L.some(m => m.text.endsWith('moved to the new shore.'))) add(`${e.name} moved to the new shore.`, e.i, 5); break;
     case 'over': add(`${N0(e.winner)} won ${{ gate: 'by completing the Sea Gate', capitals: 'by holding three capitals', fall: 'after your empire fell' }[e.how] || 'with the most Power'}.`, null, 10); break;
   }
-  if (s.turn > 8 && s.lead >= 0 && !s.over) { const was = s.story.lead; if (was !== undefined && was !== s.lead && (was === you || s.lead === you)) add(s.lead === you ? `You took the lead from the ${s.players[was].name}.` : `The ${s.players[s.lead].name} took the lead from you.`, null, 6); s.story.lead = s.lead; }
+  if (s.turn > 8 && s.lead >= 0 && !s.over) { const was = s.story.lead; if (was !== undefined && was !== s.lead && (was === you || s.lead === you) && known(was) && known(s.lead)) add(s.lead === you ? `You took the lead from the ${s.players[was].name}.` : `The ${s.players[s.lead].name} took the lead from you.`, null, 6); s.story.lead = s.lead; }
   if (L.length > 90) L.splice(1, L.length - 90);
 }
 const ground4 = s => s.tiles.map((q, i) => q.elev < s.sea ? '.' : q.owner < 0 ? '-' : q.owner).join('');
@@ -655,7 +656,7 @@ function highlights(l) {
   const got = [], seen = {}; for (const m of l.map((m, n) => ({ m, n })).sort((a, b) => (b.m.w || 3) - (a.m.w || 3) || a.n - b.n)) {
     if (got.length >= 8) break; const kind = m.m.text.replace(/[0-9]+/g, '').slice(0, 9), close = got.filter(g => Math.abs(g.m.turn - m.m.turn) <= 3).length; if (close >= 2 || (seen[kind] || 0) >= 2) continue; seen[kind] = (seen[kind] || 0) + 1; got.push(m);
   }
-  return got.sort((a, b) => a.n - b.n).map(({ m }) => ({ turn: m.turn, text: m.text, i: m.i }));
+  return got.sort((a, b) => a.m.turn - b.m.turn || a.n - b.n).map(({ m }) => ({ turn: m.turn, text: m.text, i: m.i }));
 }
 function story(s) {
   const k = s.story || { moments: [], shores: [] }, l = k.shores.slice(); if (!s.over) l.push({ age: 1 - s.sea, turn: s.turn, sea: s.sea, map: ground4(s) });
@@ -1272,9 +1273,18 @@ function fortBar(s, u) {
   const n = s.tiles.filter(t => t.fort === u.owner).length, max = townsOf(s, u.owner).length; return n >= max ? `You can hold one fort for each city, ${max} in all.` : '';
 }
 const PRICE = { salt: 'gold', lore: 'knowledge', food: 'food' };
+function askBar(s, ask, n) { // why the player cannot hand this over, or ''
+  const me = s.players[s.you], cap = townOf(s, me.home) || townsOf(s, s.you)[0], have = ask === 'salt' ? me.salt : ask === 'lore' ? me.craft.stock : ask === 'food' ? (cap ? cap.food : 0) : n;
+  return have >= n ? '' : ask === 'food' ? `${cap ? cap.name : 'Your capital'} needs ${n} food in store and has ${Math.floor(have)}.` : `You need ${n} ${PRICE[ask]} and have ${Math.floor(have)}.`;
+}
+/** Why the player cannot agree to an open offer, or ''. */
+function replyBar(s, id) {
+  const o = (s.offers || []).find(q => q.id === id); if (!o) return 'That offer is no longer open.';
+  if (o.shore) return o.n && s.players[o.from].salt < o.n ? 'They can no longer pay.' : ''; if (o.type === 'demand') return askBar(s, o.ask, o.n);
+  return o.type === 'truce' && o.terms ? termBar(s, o.terms) : offerBar(s, o.from, s.you, o.type);
+}
 function yieldTo(s, o, ev, undo) { // give a rival what it demanded
-  const me = s.players[s.you], n = o.n, cap = townOf(s, me.home) || townsOf(s, s.you)[0]; let why = '';
-  if (o.ask === 'salt' && me.salt < n) why = `You need ${n} gold.`; if (o.ask === 'lore' && me.craft.stock < n) why = `You need ${n} knowledge.`; if (o.ask === 'food' && !(cap && cap.food >= n)) why = `${cap ? cap.name : 'Your city'} needs ${n} food in store.`;
+  const me = s.players[s.you], n = o.n, cap = townOf(s, me.home) || townsOf(s, s.you)[0], why = askBar(s, o.ask, n);
   if (why) { undo(); return why; } const R = s.players[o.from];
   if (o.ask === 'salt') { me.salt -= n; R.salt += n; } if (o.ask === 'lore') { me.craft.stock -= n; R.craft.stock += n; } if (o.ask === 'food') cap.food -= n;
   if (o.ask === 'stakes') for (const i of theirShore(s, o.from)) { s.stakes[i][s.you] = 0; if (!s.stakes[i].some(k => k)) delete s.stakes[i]; }
@@ -1283,7 +1293,7 @@ function yieldTo(s, o, ev, undo) { // give a rival what it demanded
 const theirShore = (s, p) => Object.keys(s.stakes).map(Number).filter(i => s.stakes[i][s.you] && s.towns.some(t => t.owner === p && dist(t.i, i) <= 4));
 function aiDemand(s, p, lvl, ev) {
   const pl = s.players[p], me = s.you; if (s.turn < 10 || !pl.met.includes(me) || atWar(s, p, me) || s.turn - pl.demanded < 14 || s.offers.some(o => o.from === p) || rnd(s) > 0.05 + lvl.war * 0.06) return;
-  const ask = DATA.habits[pl.people].demand, n = ask === 'food' ? 6 : 8 + Math.round(s.turn * 0.5); if (ask === 'stakes' && !theirShore(s, p).length) return; pl.demanded = s.turn;
+  const ask = DATA.habits[pl.people].demand, n = ask === 'food' ? 6 : 8 + Math.round(s.turn * 0.5); if (ask === 'stakes' ? !theirShore(s, p).length : askBar(s, ask, n)) return; pl.demanded = s.turn;
   const text = ask === 'stakes' ? `The ${pl.name} wants you to pull up your stakes near its cities.` : `The ${pl.name} demands ${n} ${PRICE[ask]}${ask === 'food' ? ' from your capital' : ''}.`;
   const o = { id: s.nextId++, from: p, type: 'demand', until: s.turn + 3, ask, n, text }; s.offers.push(o); ev.push({ type: 'offer', offer: o, seen: true });
 }
@@ -1616,7 +1626,7 @@ function newGame(o) {
 
 /** Merged data for a unit, a unit's number, or a kind of unit owned by `player`. */
 function unitInfo(s, u, p) { if (typeof u === 'number') u = unitOf(s, u); if (u && typeof u === 'object') return s.players[u.owner] && info(s, u) || null; const pl = s.players[p === undefined ? s.you : p]; return pl && has(DATA.units, u) ? TROOPS[pl.people][u] : null; }
-const Core = { DATA, newGame, act, reach, targets, path, preview, options, studies: s => studies(s, s.you), yields, income, siteScore: siteInfo, todo, claims, story, stakeCost: (s, i) => idx(i) ? stakeCost(s, s.you, i) : 0, starts, quiet, bestBuys, leans, standing, near, dist, isSea, willBare,
+const Core = { DATA, newGame, act, reach, targets, path, preview, options, studies: s => studies(s, s.you), yields, income, siteScore: siteInfo, todo, claims, story, replyBar, stakeCost: (s, i) => idx(i) ? stakeCost(s, s.you, i) : 0, starts, quiet, bestBuys, leans, standing, near, dist, isSea, willBare,
   // read-only additions to the brief
   nextEbb, unitInfo, fortBar: (s, id) => { const u = unitOf(s, id); return u ? fortBar(s, u) : 'Choose a unit.'; }, answers, coastSites, reasons, offerBar, unitAt, townOf, unitOf, maxMoves: fullMoves, craftCost: (s, id) => has(DATA.crafts, id) ? craftCost(s, s.you, id) : 0, radius, maxHp,
   buyCost: (s, id) => { const t = townOf(s, id); return t && t.build && t.build.kind !== 'work' ? buyCost(s, t.owner, t.build) : 0; },
