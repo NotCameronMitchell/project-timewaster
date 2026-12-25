@@ -180,3 +180,17 @@ body.legend #bar,body.legend #sheet,body.legend #hint,body.busy #bar,body.busy #
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}#fallword{animation:none}}
 
 @media (min-width:720px){#legend.left{right:auto;left:max(8px,var(--sl))}}
+
+#panel.fresh .row,#panel.fresh .foot,#scene.fresh .btn,#scene.fresh .picks{animation:arm .5s ease-in} @keyframes arm{0%,60%{opacity:.45}100%{opacity:1}} .btn.wide{width:100%}
+.who.tall{align-items:flex-start} .who.tall .face{width:104px;height:104px} .who .line{margin:6px 0 0!important}
+#scene.cheer,#scene.end{background:var(--enamel-lo)} .chip{position:absolute;top:-24px;width:14px;height:14px;clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);animation:chip 2.6s linear infinite} @keyframes chip{to{transform:translateY(110vh) rotate(420deg)}}
+#scene .medal{width:112px;height:112px;flex:none;display:grid;place-items:center;background:var(--sun);color:var(--ink);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)} #scene .medal .ic{width:68px;height:68px} #scene.cheer h2,#scene.end h2{font-size:min(12vw,54px);line-height:1} #scene .kick{font-weight:700;color:var(--sun);font-size:19px;min-height:1.3em}
+#scene.end>*{flex:none} #scene.end h2.small{font-size:min(9vw,38px)} #fmap{width:min(100%,680px,120vh);aspect-ratio:30.5/21.2;display:block;box-shadow:0 0 0 3px #fff}
+.tally{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;min-height:40px;font-size:18px} .tally span{display:flex;align-items:center;gap:7px} .tally b{font-size:24px}
+.moments{list-style:none;padding:0;margin:0;width:100%;max-width:480px;text-align:left} .moments li{display:grid;grid-template-columns:82px 1fr;gap:10px;padding:11px 0;border-top:2px solid var(--enamel-hi);font-size:18px;line-height:1.25;animation:rise .4s ease-out both} .moments b{color:var(--sun)}
+.dmg.won{-webkit-text-stroke-color:var(--good)}
+@media (max-height:500px){#scene.end .flag{width:120px} #scene.end{gap:6px;padding-top:10px} #fmap{width:min(60vw,290px)}}
+#scene.cheer>:not(.chip){position:relative;z-index:1}
+#scene.find .art{height:clamp(148px,28vh,270px)}
+@media (max-height:500px) and (orientation:landscape){#scene.find .card{display:flex;flex-direction:row;align-items:stretch;width:min(96vw,800px);max-width:none} #scene.find .art{flex:0 0 46%;height:auto;min-height:0} #scene.find .in{flex:1;min-width:0;overflow-y:auto}}
+#scene.find .art .pic{height:100%}

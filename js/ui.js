@@ -109,16 +109,23 @@
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
+    if (b.closest('#panel,#scene') && performance.now() < armed) return;
     const [name, ...args] = b.dataset.act.split(':');
     if (name === 'more') { const on = b.parentNode.classList.toggle('open'); b.setAttribute('aria-expanded', on); return; }
     onAct(name, args, b);
   });
 
   // ---- Panels
+  // A sheet that has just opened ignores taps for half a second, so a tap meant for the map can't choose anything.
+  let armed = 0;
+  function guard() { armed = performance.now() + 500; for (const e of [$('panel'), $('scene')]) { e.classList.remove('fresh'); void e.offsetWidth; e.classList.add('fresh'); } }
   let closer = null, lastFocus = null;
   function panel({ title, body, foot, icon, close = true, onClose, veil = true }) {
     const p = $('panel');
+    const was = p.hidden ? '' : p.dataset.title;
     if (p.hidden) lastFocus = document.activeElement;
+    if (was !== title) guard();
+    p.dataset.title = title;
     p.innerHTML = `<div class="top">${icon || ''}<h2 id="ptitle">${title}</h2>${close ? `<button class="x" data-act="close" aria-label="Close">${ic('close')}</button>` : ''}</div><div class="body">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
     p.hidden = false; $('veil').hidden = !veil; closer = close ? (onClose || (() => {})) : null;
     p.dataset.close = close ? '1' : '';
@@ -252,7 +259,7 @@
     for (let k = 1; k < ends.length; k++) ends[k].y = Math.max(ends[k].y, ends[k - 1].y + 21);
     const over = Math.max(0, ends[ends.length - 1].y - (H - B)); ends.forEach(e => { e.y -= over; });
     players.forEach((p, n) => { const c = colorOf[p.people]; const w = n === 0 ? 4 : 2.5, d = 'M' + hist.map(h => `${X(h.t).toFixed(1)} ${Y(h.v[n]).toFixed(1)}`).join('L'); s += `<path fill="none" stroke="#10343a" stroke-width="${w + 1.8}" stroke-linejoin="round" d="${d}"/><path fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" d="${d}"/>`; });
-    ends.forEach(e => { const p = players[e.n]; s += `<g transform="translate(${W - R + 7},${e.y - 9}) scale(.75)" fill="#10343a"><path fill-rule="evenodd" d="${I[p.people]}"/></g><text x="${W - R + 30}" y="${e.y + 5}">${Math.round(last[e.n])}</text>`; });
+    ends.forEach(e => { const p = players[e.n]; s += `<g transform="translate(${W - R + 7},${e.y - 9}) scale(.75)" fill="#10343a" color="#10343a">${I[p.people][0] === '<' ? I[p.people] : `<path fill-rule="evenodd" d="${I[p.people]}"/>`}</g><text x="${W - R + 30}" y="${e.y + 5}">${Math.round(last[e.n])}</text>`; });
     return s + `<text x="${L}" y="${H - 6}">Turn ${t0}</text><text x="${W - R}" y="${H - 6}" text-anchor="end">Turn ${t1}</text></svg>`;
   }
 
@@ -271,17 +278,18 @@
     if (cv.width !== Math.round(w * k)) { cv.width = Math.round(w * k); cv.height = Math.round(h * k); }
     const f = o.big ? { x: 0, y: 0, w: S.W + 0.5, h: S.H } : known(S, w / h);
     const g = cv.getContext('2d'), a = w / f.w, b = h / f.h, C = root.Core; g.setTransform(k, 0, 0, k, 0, 0);
-    g.fillStyle = '#c9d6d3'; g.fillRect(0, 0, w, h);
+    g.fillStyle = o.own ? '#4db7b2' : '#c9d6d3'; g.fillRect(0, 0, w, h);
     const X = i => (i % S.W + 0.5 * ((i / S.W | 0) & 1) - f.x) * a, Y = i => ((i / S.W | 0) - f.y) * b, seen = S.players[S.you].seen;
     for (let i = 0; i < S.tiles.length; i++) {
-      if (!seen[i]) continue; const t = S.tiles[i], sea = t.elev < S.sea;
+      if (!seen[i] && !o.own) continue; const t = S.tiles[i], sea = o.own ? o.own[i] === -2 : t.elev < S.sea;
       g.fillStyle = sea ? (t.elev === S.sea - 1 ? '#4db7b2' : '#17717d') : LAND[t.ground] || '#a9a070'; g.fillRect(X(i), Y(i), a + 0.6, b + 0.6);
+      if (o.own) { const p = o.own[i]; if (p >= 0) { g.globalAlpha = o.hot && o.hot.has(i) ? 1 : 0.8; g.fillStyle = COLOR[S.players[p].people]; g.fillRect(X(i), Y(i), a + 0.6, b + 0.6); g.globalAlpha = 1; } continue; }
       if (t.owner >= 0) { g.globalAlpha = sea ? 0.35 : 0.5; g.fillStyle = COLOR[S.players[t.owner].people]; g.fillRect(X(i), Y(i), a + 0.6, b + 0.6); g.globalAlpha = 1; }
       if (sea && o.fall && C.willBare(S, i) === o.fall) { g.fillStyle = '#fff3c4'; const q = Math.max(1.4, a * 0.4); g.fillRect(X(i) + (a - q) / 2, Y(i) + (b - q) / 2, q, q); }
     }
     const R = Math.max(1.8, a * 0.42);
-    for (const n of S.units) if (seen[n.i] === 2 || n.owner === S.you) { g.beginPath(); g.arc(X(n.i) + a / 2, Y(n.i) + b / 2, R, 0, 7); g.fillStyle = COLOR[S.players[n.owner].people]; g.fill(); g.lineWidth = o.big ? 1.5 : 1; g.strokeStyle = n.owner === S.you ? '#fff' : '#10343a'; g.stroke(); }
-    for (const t of S.towns) if (seen[t.i]) { const q = Math.max(6, a * 1.15), x = X(t.i) + a / 2, y = Y(t.i) + b / 2; g.fillStyle = '#10343a'; g.fillRect(x - q / 2 - 1.5, y - q / 2 - 1.5, q + 3, q + 3); g.fillStyle = t.owner === S.you ? '#fff' : COLOR[S.players[t.owner].people]; g.fillRect(x - q / 2, y - q / 2, q, q); g.fillStyle = COLOR[S.players[t.owner].people]; g.fillRect(x - q / 4, y - q / 4, q / 2, q / 2);
+    for (const n of o.own ? [] : S.units) if (seen[n.i] === 2 || n.owner === S.you) { g.beginPath(); g.arc(X(n.i) + a / 2, Y(n.i) + b / 2, R, 0, 7); g.fillStyle = COLOR[S.players[n.owner].people]; g.fill(); g.lineWidth = o.big ? 1.5 : 1; g.strokeStyle = n.owner === S.you ? '#fff' : '#10343a'; g.stroke(); }
+    for (const t of o.own ? [] : S.towns) if (seen[t.i]) { const q = Math.max(6, a * 1.15), x = X(t.i) + a / 2, y = Y(t.i) + b / 2; g.fillStyle = '#10343a'; g.fillRect(x - q / 2 - 1.5, y - q / 2 - 1.5, q + 3, q + 3); g.fillStyle = t.owner === S.you ? '#fff' : COLOR[S.players[t.owner].people]; g.fillRect(x - q / 2, y - q / 2, q, q); g.fillStyle = COLOR[S.players[t.owner].people]; g.fillRect(x - q / 4, y - q / 4, q / 2, q / 2);
       if (o.big) { g.font = '700 15px "Alegreya Sans",sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#f8fbf5'; const m = g.measureText(t.name).width / 2, tx = Math.max(m + 3, Math.min(w - m - 3, x)), ty = y - q / 2 - 5 < 14 ? y + q / 2 + 15 : y - q / 2 - 5; g.strokeText(t.name, tx, ty); g.fillStyle = '#10343a'; g.fillText(t.name, tx, ty); } }
     if (o.cam) { const c = o.cam, x = (c.x / Math.sqrt(3) + 0.5 - f.x) * a, y = (c.z / 1.5 + 0.5 - f.y) * b, vw = c.w / Math.sqrt(3) * a, vh = c.h / 1.5 * b; g.strokeStyle = '#10343a'; g.lineWidth = 3.5; g.strokeRect(x - vw / 2, y - vh / 2, vw, vh); g.strokeStyle = '#fff'; g.lineWidth = 1.6; g.strokeRect(x - vw / 2, y - vh / 2, vw, vh); }
   }
@@ -315,5 +323,5 @@
   }
   function floatText(i, text, cls) { const p = View.project(i); if (!p) return; const d = document.createElement('div'); d.className = 'dmg ' + (cls || ''); d.textContent = text; d.style.left = p.x + 'px'; d.style.top = p.y - 26 + 'px'; document.body.appendChild(d); setTimeout(() => d.remove(), 1500); }
 
-  const UI = root.UI = { drawMap, mapTile, edges, placeEdges, floatText, set view(f) { view = f; }, LIGHT, $, ic, I, esc, COLOR, yields, plate, hp, btn, gauge, panel, closePanel, panelOpen, sheet, say, labels, follow, gestures, chart, farScale: 0.66, set onAct(f) { onAct = f; } };
+  const UI = root.UI = { guard, drawMap, mapTile, edges, placeEdges, floatText, set view(f) { view = f; }, LIGHT, $, ic, I, esc, COLOR, yields, plate, hp, btn, gauge, panel, closePanel, panelOpen, sheet, say, labels, follow, gestures, chart, farScale: 0.66, set onAct(f) { onAct = f; } };
 })(window);

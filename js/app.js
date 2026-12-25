@@ -190,8 +190,13 @@
   const FROM = { study: 2, ambition: 3, event: 4 };
   function todos() {
     const at = S.event && S.event.i, there = Number.isInteger(at) && S.units.some(u => u.owner === S.you && Core.dist(u.i, at) <= 1);
-    return (Core.todo(S) || []).filter(t => !(t.type === 'unit' && (skipped.has(t.id) || exploring(t.id))) && !(S.turn < (FROM[t.type] || 0) && !(t.type === 'event' && there && S.turn > 1)));
+    const list = (Core.todo(S) || []).filter(t => !(t.type === 'unit' && (skipped.has(t.id) || exploring(t.id))) && !(S.turn < (FROM[t.type] || 0) && !(t.type === 'event' && there && S.turn > 1)));
+    // Units come nearest first from wherever you last were, so one area is finished before the next.
+    const from = around >= 0 ? around : homeOf(you()), far = t => Core.dist(unit(t.id).i, from) - (/attack/.test(t.text) ? 2 : 0);
+    const us = list.filter(t => t.type === 'unit' && unit(t.id)).sort((a, b) => far(a) - far(b) || a.id - b.id); let k = 0;
+    return list.map(t => t.type === 'unit' ? us[k++] || t : t);
   }
+  let around = -1;
   function nextTodo() { return todos()[0] || { type: 'end', text: 'End turn' }; }
   function mainAction() {
     if (S.over) return { text: 'See the results', cls: 'sun', icon: 'power', run: gameOver };
@@ -238,23 +243,33 @@
   // One step for a scout. Says why it stopped, or null if it carries on.
   async function exploreStep(id, show) {
     const u = unit(id); if (!u) { stopExploring(id); return null; }
-    const name = unitName(u); if (u.moves <= 0) return null;
-    const near = () => new Set(S.units.filter(q => q.owner !== S.you && seen(q.i) === 2 && Core.dist(q.i, unit(id) ? unit(id).i : u.i) <= 3).map(q => 'u' + q.id).concat(S.towns.filter(q => q.owner !== S.you && seen(q.i)).map(q => 't' + q.id)));
-    const was = near(), to = exploreTo(u); if (to < 0) { stopExploring(id); return `${name} has nothing left to explore`; }
-    const r = Core.act(S, { type: 'move', unit: id, to }); if (!r.ok) { stopExploring(id); return `${name} needs orders`; }
-    const live = unit(id); if (live && live.order != null) Core.act(S, { type: 'wake', unit: id });
-    if (show) { setBusy(true, true); if (speed !== 'instant') focus(u.i); try { await View.play(r.events, S, { speed: speed === 'instant' ? 'instant' : 'quick' }); } finally { setBusy(false); } }
-    await meetings(r.events);
-    const got = r.events.find(e => (e.type === 'find' || e.type === 'salvage') && e.seen !== false); let why = null;
-    if (!unit(id)) why = `${name} was lost`; else if (got && got.text) { say(got.text, 3500); }
-    const fresh = unit(id) ? [...near()].filter(k => !was.has(k)) : [];
-    if (!why && fresh.length) { const k = fresh[0], q = k[0] === 't' ? town(+k.slice(1)) : unit(+k.slice(1)); why = `${name} found ${k[0] === 't' ? q.name : `a ${unitName(q)} of the ${S.players[q.owner].name}`}`; }
-    if (!why && unit(id) && unit(id).hp < 5) why = `${name} is badly hurt`;
+    const name = unitName(u), danger = () => { const q = unit(id); return q ? S.units.find(x => (you().war || []).includes(x.owner) && seen(x.i) === 2 && Core.dist(x.i, q.i) <= 2) : null; }, foe0 = danger();
+    let why = null;
+    for (let n = 0; n < 3 && !why; n++) {
+      const live = unit(id); if (!live || live.moves <= 0) break;
+      const to = exploreTo(live);
+      if (to < 0) { stopExploring(id); Core.act(S, { type: 'sleep', unit: id }); return `${name} has seen all it can reach, and is resting`; }
+      const towns = new Set(S.towns.filter(q => q.owner !== S.you && seen(q.i)).map(q => q.id)), r = Core.act(S, { type: 'move', unit: id, to });
+      if (!r.ok) { if (!n) { stopExploring(id); why = `${name} is blocked`; } break; }
+      const q = unit(id); if (q && q.order != null) Core.act(S, { type: 'wake', unit: id });
+      if (show || r.events.some(e => e.type === 'move' && View.visible && View.visible(e.path[e.path.length - 1]))) { setBusy(true, true); try { if (show) focus(live.i); await View.play(r.events, S, { speed: speed === 'instant' ? 'instant' : 'quick' }); } finally { setBusy(false); } }
+      await meetings(r.events); await cheer(r.events);
+      const got = r.events.find(e => (e.type === 'find' || e.type === 'salvage') && e.seen !== false); if (got && got.text) say(got.text, 3500);
+      if (!unit(id)) why = `${name} was lost`; else if (unit(id).hp < 5) why = `${name} is badly hurt`; else if (danger() && !foe0) why = `${name} has met an enemy`;
+      const found = S.towns.find(t => t.owner !== S.you && seen(t.i) && !towns.has(t.id)); if (found && !why) sights.push({ w: 6, t: `${name} found ${found.name}`, i: found.i, icon: 'city', p: found.owner });
+    }
     if (why) stopExploring(id); return why;
   }
+  let sights = [];
   async function exploreAll() {
-    const out = []; for (const id of (S.explore || []).slice()) { const u = unit(id), i = u ? u.i : -1, why = await exploreStep(id, true); if (why) out.push({ w: 7, t: why, i: unit(id) ? unit(id).i : i, icon: 'move' }); }
-    if (out.length) { refresh(); } save(); return out;
+    const out = []; sights = []; for (const id of (S.explore || []).slice()) { const u = unit(id), i = u ? u.i : -1, why = await exploreStep(id, false); if (why) out.push({ w: 7, t: why, i: unit(id) ? unit(id).i : i, icon: 'move', stop: !/resting/.test(why) }); }
+    alarms(out); if (out.length || sights.length) refresh(); save(); return out.concat(sights);
+  }
+  // Resting units are left alone until an enemy comes close, and then asked only once.
+  function alarms(out) {
+    const foes = S.units.filter(x => (you().war || []).includes(x.owner) && seen(x.i) === 2), was = new Set(S.alarm || []), now = [];
+    for (const u of S.units) if (u.owner === S.you) { const f = foes.find(x => Core.dist(x.i, u.i) <= 2); if (!f) continue; now.push(u.id); if (u.asleep && !was.has(u.id) && !info(u, S.you).civil) { Core.act(S, { type: 'wake', unit: u.id }); out.push({ w: 7, t: `An enemy is close to your ${unitName(u)}`, i: u.i, icon: 'warn', stop: true }); } }
+    S.alarm = now;
   }
   async function explore(id) {
     undo = null; S.explore = (S.explore || []).filter(q => q !== id).concat(id); sel = null; const why = await exploreStep(id, true);
@@ -272,7 +287,7 @@
     if (hit && (hit[1].kills || hit[1].deal >= hit[1].take)) return sun('See the attack', 'sword', () => { pending = { kind: 'attack', to: hit[0], path: [u.i, hit[0]], preview: hit[1] }; refresh(); });
     const reach = Object.keys(Core.reach(S, u.id)).map(Number), loot = reach.find(i => S.tiles[i].find && seen(i) && !Core.isSea(S, i) && ['ruin', 'wreck'].includes(S.tiles[i].find));
     if (loot != null) return sun(S.tiles[loot].find === 'ruin' ? 'Search the ruins' : 'Search the wreck', 'find', () => act({ type: 'move', unit: u.id, to: loot }));
-    if (K.scout) return exploreTo(u) >= 0 ? sun('Explore', 'move', () => explore(u.id)) : null;
+    if (K.scout) return exploreTo(u) >= 0 ? sun('Explore', 'move', () => explore(u.id)) : sun('Rest here', 'sleep', () => DO.sleep(u.id));
     if (u.hp < 6) return sun('Rest and recover', 'sleep', () => DO.sleep(u.id));
     const at = S.towns.find(t => t.i === u.i && t.owner === S.you); if (at) return sun(`Guard ${at.name}`, 'shield', () => DO.sleep(u.id));
     const bare = S.towns.filter(t => t.owner === S.you && !unitAt(t.i) && (Core.path(S, u.id, t.i) || []).length).sort((a, b) => Core.dist(a.i, u.i) - Core.dist(b.i, u.i))[0];
@@ -293,6 +308,7 @@
     comer = sel && sel.type === 'unit' && s && s.type === 'town' && (unit(sel.id) || {}).owner === S.you ? sel.id : null;
     pending = null; sel = s; clearHint(); clearNews();
     refresh();
+    if (s) around = s.type === 'unit' ? unit(s.id).i : s.type === 'town' ? town(s.id).i : around;
     if (s) focus(s.type === 'unit' ? unit(s.id).i : s.type === 'town' ? town(s.id).i : s.i);
     if (s && s.type === 'unit' && s.id != null) {
       const u = unit(s.id);
@@ -365,7 +381,9 @@
       if (live && !canFound(live) && live.moves <= 0 && !Core.targets(S, live.id).length) sel = null;
     }
     refresh(); save();
+    if (action.unit != null && unit(action.unit)) around = unit(action.unit).i;
     if (sel && sel.type === 'unit' && unit(sel.id)) focus(unit(sel.id).i); else advance();
+    await cheer(ev);
     if (ev.some(e => e.type === 'war')) await warScene(ev.find(e => e.type === 'war'));
     if (action.type === 'found') hint('make', 'Choose something for the city to make. Turns are shown for each.');
   }
@@ -401,7 +419,7 @@
   // The view times each blow; the numbers, the shake and a beat afterwards come from here.
   async function fight(e, state) {
     await View.play([e], state, { speed });
-    if (!rush && speed !== 'instant') await wait(e.killed || e.died ? 700 : 400);
+    if (!rush && speed !== 'instant') await wait(speed === 'quick' ? 700 : 1200);
   }
   function onHit(h) {
     if (rush || !h.amount) return;
@@ -426,7 +444,9 @@
       case 'study': return mine(e.p) ? { w: 6, t: `Research finished: ${find(D.crafts, e.id).name}`, i: -1, icon: 'study', act: 'research' } : null;
       case 'grow': return T && mine(T.owner) ? { w: 2, t: `${e.name} grew to ${e.pop}`, i: at, icon: 'pop', act: `city:${e.town}` } : null;
       case 'ambitiondone': return { w: 9, t: e.done ? `Ambition met. ${e.reward || ''}`.replace(/\.$/, '') : 'Your ambition ran out of time', i: -1, icon: 'goal', act: 'goals' };
-      case 'staked': return !mine(e.p) && e.lost ? { w: 6, t: `${nm(e.p)} took the lead on your shoreline`, i: e.i, icon: 'coast', p: e.p } : null;
+      case 'shore': { const lost = e.change === 'lost'; return { w: lost ? 7 : 5, t: (e.text || '').replace(/\.$/, ''), i: at, icon: 'coast', p: e.by >= 0 ? e.by : undefined, show: true, mark: lost ? 'lost' : 'won', tiles: e.tiles }; }
+      case 'threat': return { w: 8, t: (e.text || '').replace(/\.$/, ''), i: at, icon: 'warn', p: e.p, show: at >= 0, act: at >= 0 ? undefined : 'rivals' };
+      case 'staked': return !mine(e.p) && e.lost ? { w: 6, t: (e.text || `${nm(e.p)} took the lead on your shoreline`).replace(/\.$/, ''), i: e.i, icon: 'coast', p: e.p, show: true, mark: 'lost' } : null;
       case 'ebbsoon': return { w: 7, t: e.in === 1 ? 'The sea falls at the end of this turn' : `The sea falls in ${e.in} turns`, i: -1, icon: 'tide', act: 'tide' };
       case 'deal': return { w: 5, t: `${nm(e.a)} and ${mine(e.b) ? 'you' : nm(e.b)}: ${(D.offers[e.deal] || { name: 'Agreement' }).name.toLowerCase()}`, i: -1, icon: 'deal', act: 'rivals' };
       case 'fort': return mine(e.owner) ? null : { w: 3, t: `${nm(e.owner)} built a fort`, i: at, icon: 'fort', p: e.owner };
@@ -453,6 +473,7 @@
       const n = newsOf(e); caption(n.t); W.sea = Math.max(W.sea, S.sea);
       await Promise.race([focus(n.i, null, speed === 'relaxed' ? 650 : 350), wait(1500)]);
       if (rush) break;
+      if (n.mark) { (n.tiles || [n.i]).slice(0, 6).forEach(q => UI.floatText(q, n.mark === 'won' ? '+1' : '\u22121', n.mark === 'won' ? 'won' : '')); Sound.play(n.mark === 'won' ? 'found' : 'no'); }
       if (e.type === 'attack') await fight(e, W); else { if (e.type === 'found' || e.type === 'capture') Sound.play(e.type === 'found' ? 'move' : 'war'); await View.play([e], W, { speed }); }
       UI.labels(labelsOf(W)); await wait(hold);
     }
@@ -476,8 +497,9 @@
     View.sync(S); Sound.setSea(S.sea); record(); refresh(); save();
     await meetings(ev);
     const w = ev.find(e => e.type === 'war' && (e.a === S.you || e.b === S.you)); if (w) await warScene(w);
+    await cheer(ev);
     if (S.over) { auto = false; return gameOver(); }
-    const seenBy = await exploreAll(); if (seenBy.length) auto = false; told = told.concat(seenBy);
+    const seenBy = await exploreAll(); if (seenBy.some(n => n.stop)) auto = false; told = told.concat(seenBy);
     if (cut >= 0) { auto = false; return roundUp(ev); }
     morning(ev, told);
   }
@@ -565,8 +587,9 @@
   const picture = id => `<svg class="pic" viewBox="0 0 240 90" preserveAspectRatio="xMidYMax ${innerHeight < 500 ? 'meet' : 'slice'}" aria-hidden="true">${box('#7cc4c0', 0, 0, 240, 90)}${dot('#a7dad3', 196, 22, 15)}${box('#d8c48c', 0, 70, 240, 20)}${(PIC[id] || (() => tree(70, 76, 40) + pt('S', 'M108 76V34H126V76ZM136 76V46H152V76Z') + dot('G', 176, 60, 9)))()}</svg>`;
 
   // A painted, living scene over our own drawing, which stays as the fallback. It always stops when its card goes.
-  let stopArt = null, artOn = null;
-  function endArt() { const f = stopArt; stopArt = artOn = null; if (typeof f === 'function') try { f(); } catch (x) { console.error(x); } }
+  // The map rests while a scene is open, once the camera has arrived, so the painting finishes sooner.
+  let stopArt = null, artOn = null, rest = 0, resting = false;
+  function endArt() { clearTimeout(rest); if (resting) { resting = false; View.pause(false); } const f = stopArt; stopArt = artOn = null; if (typeof f === 'function') try { f(); } catch (x) { console.error(x); } }
   function paintScene(id) {
     endArt(); const A = root.Scenes, box = $('scene').querySelector('.art'); if (!box || !A || !A.show) return;
     const cv = document.createElement('canvas');
@@ -574,6 +597,7 @@
       if (!A.has || !A.has(id)) return;
       const k = Math.min(3, root.devicePixelRatio || 1); box.appendChild(cv); cv.width = Math.round(box.clientWidth * k); cv.height = Math.round(box.clientHeight * k);
       artOn = cv; stopArt = A.show(cv, id, { reduced: calm.matches });
+      if (View.pause) rest = setTimeout(() => { if (artOn === cv) { resting = true; View.pause(true); } }, 1100);
     } catch (x) { console.error(x); endArt(); cv.remove(); }
   }
   new MutationObserver(() => { if (artOn && ($('scene').hidden || !artOn.isConnected)) endArt(); }).observe($('scene'), { attributes: true, attributeFilter: ['hidden'], childList: true, subtree: true });
@@ -581,8 +605,8 @@
     const e = S.event; if (!e || !e.choices) return false;
     auto = false; sel = null; refresh(); Sound.play('find');
     const sc = $('scene'); sc.className = 'find';
-    sc.innerHTML = `<div class="card"><div class="art">${picture(e.id)}</div><div class="in"><h2>${esc(e.title)}</h2><p class="tale">${esc(e.text)}</p><div class="picks">${e.choices.map((c, k) => { const id = c.id != null ? c.id : k, no = c.ok === false ? c.why || 'Not possible now.' : ''; return `<button data-act="choose:${id}" ${no ? 'disabled' : ''}><b>${esc(c.text)}</b><span>${esc(c.effect || '')}</span>${no ? `<span class="no">${esc(no)}</span>` : ''}</button>`; }).join('')}</div></div></div>`;
-    sc.hidden = false; sc.focus(); UI.edges([]); paintScene(e.id);
+    sc.innerHTML = `<div class="card"><div class="art">${picture(e.id)}</div><div class="in"><h2>${esc(e.title)}</h2><p class="tale">${esc(e.text)}</p><div class="picks">${e.choices.map((c, k) => { const id = c.id != null ? c.id : k, no = c.ok === false ? c.why || 'Not possible now.' : ''; return `<button data-act="choose:${id}" ${no ? 'disabled' : ''}><b>${esc(c.text)}</b><span>${esc(c.effect || '')}</span>${no ? `<span class="no">${esc(no)}</span>` : ''}</button>`; }).join('')}</div>${btn('Look at the map first', 'endscene', 'plain wide')}</div></div>`;
+    UI.guard(); sc.hidden = false; sc.focus(); UI.edges([]); paintScene(e.id);
     const T = town(e.town), at = Number.isInteger(e.i) ? e.i : T ? T.i : homeOf(you());
     View.mark({ selected: at }); focus(at); return true;
   }
@@ -602,7 +626,7 @@
   const goalHave = a => Math.min(a.need, a.have != null ? a.have : a.count || 0);
   function goals() {
     const g = goal(), picks = goalPicks().map(goalInfo), f = nextFall();
-    if (picks.length && !g) return panel({ title: 'Choose an ambition', body: `<p>Pick one ambition ${f ? `until the end of turn ${picks[0].endsTurn || f}` : 'for the rest of the game'}. Progress stays on screen.</p>${picks.map(a => `<button class="row" data-act="ambition:${a.id}">${plate(I_HAS(a.icon) ? a.icon : 'goal', null, 1)}<span class="t"><span class="n">${esc(a.name || a.title)}</span><span class="d">${esc(a.text || '')}</span><span class="d"><b>Reward:</b> ${typeof a.reward === 'object' ? bill(a.reward) : esc(a.reward || '')}</span></span>${icTurn()}</button>`).join('')}` });
+    if (picks.length && !g) return panel({ title: 'Choose an ambition', body: `<p>Pick one ambition ${f ? `until the end of turn ${picks[0].endsTurn || f}` : 'for the rest of the game'}. Progress stays on screen.</p>${picks.map(a => `<button class="row" data-act="ambition:${a.id}">${plate(I_HAS(a.icon) ? a.icon : 'goal', null, 1)}<span class="t"><span class="n">${esc(a.name || a.title)}</span><span class="d">${esc(a.text || '')}</span><span class="d"><b>Reward:</b> ${typeof a.reward === 'object' ? bill(a.reward) : esc(a.reward || '')}</span></span>${icTurn()}</button>`).join('')}`, foot: btn('Not now', 'close', 'plain wide') });
     if (g) { const a = goalInfo(g); panel({ title: a.name || a.title, body: `<p>${esc(a.text || '')}</p>${UI.gauge ? `<div class="gauge"><i style="width:${goalHave(a) / a.need * 100}%"></i></div>` : ''}<p><b>${goalHave(a)} of ${a.need}</b>${a.endsTurn ? `, by the end of turn ${a.endsTurn}` : ''}.</p><p><b>Reward:</b> ${typeof a.reward === 'object' ? bill(a.reward) : esc(a.reward || '')}</p>` }); }
   }
   const icTurn = () => ic('next');
@@ -616,7 +640,7 @@
   // ---- What kind of start a new city gets
   function startPanel(id) {
     const L = Core.starts ? Core.starts(S, id) : []; if (!L.length) return;
-    panel({ title: `How should ${town(id).name} begin?`, body: L.map(c => { const q = typeof c === 'string' ? Object.assign({ id: c }, find(D.starts || [], c)) : c; return `<button class="row" data-act="begin:${id}:${q.id}" ${q.ok === false ? 'disabled' : ''}>${plate(({ fishing: 'food', fields: 'food', quarry: 'work', shore: 'coast', garrison: 'shield' })[q.id] || 'city', null, 1)}<span class="t"><span class="n">${esc(q.name || q.title)}</span><span class="d">${esc(q.ok === false ? q.why : q.blurb || '')}</span></span></button>`; }).join('') });
+    panel({ title: `How should ${town(id).name} begin?`, body: L.map(c => { const q = typeof c === 'string' ? Object.assign({ id: c }, find(D.starts || [], c)) : c; return `<button class="row" data-act="begin:${id}:${q.id}" ${q.ok === false ? 'disabled' : ''}>${plate(({ fishing: 'food', fields: 'food', quarry: 'work', shore: 'coast', garrison: 'shield' })[q.id] || 'city', null, 1)}<span class="t"><span class="n">${esc(q.name || q.title)}</span><span class="d">${esc(q.ok === false ? q.why : q.blurb || '')}</span></span></button>`; }).join(''), foot: btn('Not now', 'close', 'plain wide') });
   }
 
   // ---- The contested shore: who would take each tile when the sea next falls
@@ -647,7 +671,7 @@
   // Get rulers ready one at a time, in quiet moments, before anyone needs them.
   function readyLeaders() {
     const idle = root.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 4000 }) : f => setTimeout(f, 600), g = S;
-    const next = () => { const L = Lead(); if (!L || !L.preload || S !== g || !playing) return; const p = S.players.find(p => p.id !== S.you && !met().includes(p.id) && !readied.has(p.people)); if (!p) return; readied.add(p.people); if (!busy) L.preload(p.people); else readied.delete(p.people); setTimeout(() => idle(next), 2500); };
+    const next = () => { const L = Lead(); if (!L || !L.preload || S !== g || !playing) return; const p = S.players.find(p => p.id !== S.you && !readied.has(p.people)); if (!p) return; readied.add(p.people); if (!busy) L.preload(p.people); else readied.delete(p.people); setTimeout(() => idle(next), 2500); };
     setTimeout(() => idle(next), 3000);
   }
   const readied = new Set();
@@ -687,11 +711,21 @@
     const line = spoken(p, 'war');
     $('scene').className = 'war'; $('scene').style.setProperty('--p', UI.COLOR[P.people]);
     $('scene').innerHTML = `<div class="flag${UI.LIGHT[P.people] ? ' dark' : ''}">${Lead() ? face(p, 1) : ic(P.people)}</div><h2>War</h2><p class="who2">${e.a === S.you ? `You have declared war on the ${esc(P.name)}.` : `The ${esc(P.name)} has declared war on you.`}</p>${line ? `<p class="line">${esc(line)}</p>` : ''}<p>Every deal between you has ended. Their units can attack you, and yours can attack them.</p>${btn('Continue', 'endscene', 'sun')}`;
-    $('scene').hidden = false; paintFaces(); $('scene').focus();
+    UI.guard(); $('scene').hidden = false; paintFaces(); $('scene').focus();
     return new Promise(r => { sceneDone = r; });
   }
+  // An ambition met is a moment: enamel chips fall, the reward is named, and it waits for you.
+  async function cheer(ev) {
+    for (const e of ev) if (e.type === 'ambitiondone' && e.done) {
+      auto = false; Sound.play('win'); if (Number.isInteger(e.i)) focus(e.i);
+      const cut = String(e.reward || '').indexOf(': '), name = cut > 0 ? e.reward.slice(0, cut) : '', what = cut > 0 ? e.reward.slice(cut + 2) : e.reward;
+      const chips = calm.matches ? '' : [...Array(26)].map((_, k) => `<i class="chip" style="left:${(k * 37) % 100}%;background:${['var(--sun)', 'var(--coral)', '#7cc4c0', '#fff', UI.COLOR[people(S.you)]][k % 5]};animation-delay:${(k * 83) % 900}ms;animation-duration:${2200 + (k * 131) % 1400}ms"></i>`).join('');
+      await page('cheer', `${chips}<div class="medal">${ic('goal')}</div><p class="kick">Ambition achieved</p><h2>${esc(e.name)}</h2>${name ? `<p class="line">${esc(name)}</p>` : ''}<p>${esc(what || '')}</p>${btn('Continue', 'endscene', 'sun')}`);
+    }
+  }
+  const page = (cls, html) => new Promise(f => { const sc = $('scene'); sc.className = cls; sc.innerHTML = html; UI.guard(); sc.hidden = false; sc.scrollTop = 0; sc.focus(); sceneDone = f; });
   let sceneDone = null;
-  function endScene() { if ($('scene').hidden) return false; if (S.event && $('scene').className === 'find') return true; $('scene').hidden = true; const f = sceneDone; sceneDone = null; refresh(); if (f) f(); return true; }
+  function endScene() { if ($('scene').hidden) return false; $('scene').hidden = true; const f = sceneDone; sceneDone = null; refresh(); if (f) f(); return true; }
 
   // ---- Sea Fall round-up and city answers
   function roundUp(ev) {
@@ -718,7 +752,7 @@
     panel({
       title: `The sea has left ${esc(t.name)}`,
       body: `<p>Choose how the city responds. This happens once.</p>${people(S.you) === 'jade' ? `<p class="note"><b>${esc(D.peoples.jade.ability.name)}.</b> ${esc(D.peoples.jade.ability.text)}</p>` : ''}` + Core.answers(S, id).map(o => { const a = D.answers[o.id]; return `<button class="row" data-act="answer:${id}:${o.id}" ${o.ok ? '' : 'disabled'}>${plate(o.ok ? { follow: 'coast', dig: 'inland', channel: 'canal' }[o.id] : 'lock')}<span class="t"><span class="n">${esc(a.name)}</span><span class="d">${esc(o.cost != null ? a.blurb.replace(/\d+ gold/, `${o.cost} gold`) : a.blurb)}${o.ok ? '' : ` <b>${esc(o.why)}</b>`}</span></span></button>`; }).join(''),
-      onClose: refresh
+      foot: btn('Not now', 'close', 'plain wide'), onClose: refresh
     });
   }
   function chooseShore(id) {
@@ -1002,6 +1036,7 @@
   // ---- Rivals
   const MOOD = v => v >= 50 ? 'Friendly' : v >= 15 ? 'Warm' : v > -15 ? 'Neutral' : v > -50 ? 'Wary' : 'Hostile';
   const OFFERS = [['trade', 'deal'], ['open', 'borders'], ['gift', 'gift'], ['truce', 'truce']].concat(D.offers.shore ? [['shore', 'coast']] : []);
+  const ASK = { trade: 'Our merchants want the same roads. Let them share.', open: 'Let our people pass freely, both ways.', truce: 'Enough. We have both buried too many.', gift: 'Take this. We would rather be neighbours than rivals.', shore: 'Let us settle who works the new shore before anyone fights for it.' };
   let sure = null;
   const stanceOf = p => { const q = S.players[p]; const s = q.stance || {}; return Math.round(s[S.you] || 0); };
   const openOffers = () => S.offers || [];
@@ -1010,7 +1045,15 @@
     if (!o) return rivals();
     const p = o.from, w = D.offers[o.type];
     Sound.play('offer');
-    panel({ title: `${o.type === 'demand' ? 'Demand' : 'Offer'} from the ${esc(S.players[p].name)}`, icon: plate(people(p), people(p)), body: `${w ? `<h3>${esc(w.name)}</h3>` : ''}<p class="note">${esc(o.text || (w ? w.blurb : ''))}</p><p class="note mute">They are ${MOOD(stanceOf(p)).toLowerCase()} toward you.</p>`, foot: btn('Refuse', `reply:${o.id}:0`, 'plain') + btn('Accept', `reply:${o.id}:1`, 'sun') });
+    const L = Lead() && Lead().DATA[people(p)], ask = o.type === 'demand', said = spoken(p, o.type) || ASK[o.type] || spoken(p, ask ? 'cold' : moodOf(p)) || '';
+    const pick = (yes, icon, n, d) => `<button class="row" data-act="reply:${o.id}:${yes}">${plate(icon, null, 1)}<span class="t"><span class="n">${n}</span><span class="d">${esc(d)}</span></span></button>`;
+    panel({ title: `${ask ? 'A demand' : 'An offer'} from the ${esc(S.players[p].name)}`,
+      body: `<div class="who tall">${face(p)}<div><b>${L ? esc(L.name) : esc(S.players[p].name)}</b><br><span class="mute">${MOOD(stanceOf(p))} toward you</span>${said ? `<p class="line">\u201c${esc(said)}\u201d</p>` : ''}</div></div><p><b>${esc(o.text || (w ? `${w.name}. ${w.blurb}` : ''))}</b></p>` +
+        pick(1, 'check', ask ? 'Agree to their terms' : `Accept${w ? ': ' + esc(w.name.toLowerCase()) : ''}`, ask ? 'It is settled at once.' : o.text ? 'These terms begin at once.' : w ? w.blurb : '') +
+        pick(0, 'close', 'Refuse', ask ? 'They will remember it.' : 'Nothing changes between you.'),
+      foot: btn('Look at the map first', 'close', 'plain wide'), onClose: refresh });
+    if (Number.isInteger(o.i)) focus(o.i);
+    paintFaces();
   }
   function rivals() {
     const me = you(), offs = openOffers();
@@ -1042,16 +1085,54 @@
   function help() { panel({ title: 'How to win', body: `<p>Found cities, research, and grow stronger than three rivals. The sea falls after turns ${falls().slice(0, -1).join(', ')} and ${falls().slice(-1)}. Each fall opens new land and leaves old harbours dry.</p>${WAYS()}` }); }
 
   const HOW = { fall: 'because your last city was lost', power: 'by holding the highest Power', gate: 'by finishing the Sea Gate', seagate: 'by finishing the Sea Gate', homes: 'by holding three capitals', capitals: 'by holding three capitals', last: 'as the last empire standing' };
-  function gameOver() {
+  // ---- The finale: the winner speaks, the coast fills age by age, the turns that mattered, then the scores.
+  let ended = null;
+  const END = { power: 'We followed the water down, and we built where it had been.', gate: 'The gate stands. From today the sea goes where we tell it.', capitals: 'Every capital answers to me now. Let the fighting stop here.', fall: 'You held on longer than most. The coast is ours now.' };
+  const YIELD = { power: 'You read the water better than any of us. The coast is yours.', gate: 'I watched your gate close and the sea obey. I have nothing to answer it.', capitals: 'My capital is yours. Rule it better than I did.' };
+  function story() {
+    if (Core.story) try { const q = Core.story(S); if (q && q.shores) return q; } catch (x) { console.error(x); }
+    // Without the rules' own account, rebuild the ages from when each tile dried.
+    const ages = [1].concat(falls().filter(t => t < S.turn)), big = { capture: 6, built: 3, war: 5, ambitiondone: 5, found: 3, claim: 4 };
+    return { shores: ages.map((t, k) => { const tiles = S.tiles.map(q => q.elev < S.sea || (q.bared && q.bared > t + 1) ? -2 : q.owner); return { age: k + 1, turn: t, tiles, counts: S.players.map(p => tiles.filter(v => v === p.id).length) }; }),
+      moments: (S.log || []).filter(l => l.text && big[l.type]).sort((a, b) => big[b.type] - big[a.type] || a.turn - b.turn).slice(0, 6).sort((a, b) => a.turn - b.turn) };
+  }
+  async function finale() {
+    const o = S.over, won = o.winner === S.you, st = story(), other = standing().sort((a, b) => b.total - a.total).map(q => q.p).find(p => p !== S.you), who = won ? other : o.winner, L = Lead() && Lead().DATA[people(who)], line = (won ? YIELD : END)[o.how] || (won ? YIELD : END).power;
+    $('scene').style.setProperty('--p', UI.COLOR[people(who)]);
+    const LD = Lead(), W = S.players[o.winner].people;
+    if (LD && LD.meet && LD.DATA[W].lines.win) { setBusy(true, true); try { if (View.pause) View.pause(true); await LD.meet({ people: W, moment: 'win', reduced: calm.matches, audio: Sound.out() }); } finally { if (View.pause) View.pause(false); setBusy(false); } }
+    else { const first = page('end', `<p class="kick">${won ? 'You win' : `The ${esc(S.players[o.winner].name)} wins`}</p><div class="flag${UI.LIGHT[people(who)] ? ' dark' : ''}">${Lead() ? face(who, 1) : ic(people(who))}</div><h2>${L ? esc(L.name) : esc(S.players[who].name)}</h2><p class="line">\u201c${esc(line)}\u201d</p>${btn('Continue', 'endscene', 'sun')}`); paintFaces(); await first; }
+    if (st.shores.length) {
+      let live = true; const run = page('end', `<h2 class="small">How the coast was won</h2><p class="kick" id="fyear"></p><canvas id="fmap" role="img" aria-label="The map, age by age, in each empire's colour"></canvas><div class="tally" id="ftally"></div>${btn('Continue', 'endscene', 'sun')}`); run.then(() => { live = false; });
+      const cv = $('fmap'), gap = f => new Promise(q => setTimeout(q, f)), cur = S.tiles.map((q, i) => st.shores[0].tiles[i] === -2 ? -2 : -1), draw = hot => UI.drawMap(cv, S, { big: true, own: cur, hot });
+      const tally = () => { const n = S.players.map(p => cur.reduce((k, v) => k + (v === p.id), 0)), t = $('ftally'); if (live && t) t.innerHTML = S.players.map(p => p.id).filter(p => n[p]).sort((a, b) => n[b] - n[a]).map(p => `<span>${plate(people(p), people(p), 1)}<b>${n[p]}</b>${p === S.you ? ' you' : ''}</span>`).join(''); };
+      draw();
+      for (const [k, q] of st.shores.entries()) {
+        if (!live) break; $('fyear').textContent = k === 0 ? 'Before the sea fell' : k === st.shores.length - 1 ? `The last shore, turn ${q.turn}` : `Turn ${q.turn}`; if (k) Sound.play('ebb');
+        const T = q.tiles.map((v, i) => i).filter(i => q.tiles[i] !== cur[i]).sort((a, b) => a % S.W - b % S.W || a - b), steps = calm.matches ? 1 : 24;
+        for (let m = 0; m < steps && live; m++) { const some = T.slice(Math.floor(T.length * m / steps), Math.floor(T.length * (m + 1) / steps)); for (const i of some) cur[i] = q.tiles[i]; draw(m < steps - 1 ? new Set(some) : null); tally(); await gap(calm.matches ? 0 : 65); }
+        if (live) await gap(1100);
+      }
+      await run;
+    }
+    if (st.moments.length) await page('end', `<h2 class="small">The turns that mattered</h2><ol class="moments">${st.moments.slice(-8).map((m, k) => `<li style="animation-delay:${calm.matches ? 0 : k * 350}ms"><b>Turn ${m.turn}</b><span>${esc(m.text)}</span></li>`).join('')}</ol>${btn('See the scores', 'endscene', 'sun')}`);
+  }
+  async function gameOver() {
     $('say').hidden = true;
     const o = S.over, won = o.winner === S.you, w = S.players[o.winner];
     if (!hist.length || hist[hist.length - 1].t !== S.turn) record();
-    hintsOff = true; store.set(SEEN, { done: [...hints], off: true }); store.del(SAVE); clearHint(); sel = null; refresh();
+    hintsOff = true; store.set(SEEN, { done: [...hints], off: true }); store.del(SAVE); clearHint(); clearNews(); sel = null; refresh();
+    if (ended === S) return scores(); ended = S;
     Sound.play(won ? 'win' : 'lose');
+    if (w) try { await finale(); } catch (x) { console.error(x); $('scene').hidden = true; }
+    scores();
+  }
+  function scores() {
+    const o = S.over, won = o.winner === S.you, w = S.players[o.winner];
     panel({
       title: won ? 'You win' : w ? `The ${esc(w.name)} wins` : 'Your empire has fallen', close: false, icon: w ? plate(w.people, w.people) : '',
       body: `<p>${o.how === 'fall' ? `Your last city was lost on turn ${S.turn}. The strongest empire left takes the win.` : `${won ? 'You won' : 'They won'} ${HOW[o.how] || ''} on turn ${S.turn}.`}</p>${UI.chart(hist, S.players, falls(), UI.COLOR)}<div class="bars">${powerRows()}</div>`,
-      foot: btn('Look at the map', 'peek', 'plain') + btn('New game', 'home', 'sun')
+      foot: btn('New game', 'home', 'sun') + btn('Look at the map', 'peek', 'plain')
     });
   }
 
